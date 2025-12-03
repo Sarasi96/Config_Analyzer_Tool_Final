@@ -1,0 +1,137 @@
+<?xml version="1.0"?>
+<CUSTOM_OBJECT>
+  <NAME>CAddSurveyQuestions</NAME>
+  <TYPE>WORKFLOW</TYPE>
+  <DESCRIPTION>CAddSurveyQuestions</DESCRIPTION>
+  <WORKFLOW>
+    <PROCESS_KEY>CAddSurveyQuestions</PROCESS_KEY>
+    <BPA_DIAGRAM>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;bpmn:definitions xmlns:bpmn=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; xmlns:bpmndi=&quot;http://www.omg.org/spec/BPMN/20100524/DI&quot; xmlns:dc=&quot;http://www.omg.org/spec/DD/20100524/DC&quot; xmlns:camunda=&quot;http://camunda.org/schema/1.0/bpmn&quot; xmlns:di=&quot;http://www.omg.org/spec/DD/20100524/DI&quot; id=&quot;sample-diagram&quot; targetNamespace=&quot;http://bpmn.io/schema/bpmn&quot;&gt;
+  &lt;bpmn:process id=&quot;CAddSurveyQuestions&quot; isExecutable=&quot;true&quot;&gt;
+    &lt;bpmn:startEvent id=&quot;StartEvent_1&quot;&gt;
+      &lt;bpmn:outgoing&gt;Flow_1qvtlsf&lt;/bpmn:outgoing&gt;
+    &lt;/bpmn:startEvent&gt;
+    &lt;bpmn:sequenceFlow id=&quot;Flow_0m8w6id&quot; sourceRef=&quot;Activity_0k4hu4h&quot; targetRef=&quot;Activity_0csfhwv&quot; /&gt;
+    &lt;bpmn:serviceTask id=&quot;Activity_0k4hu4h&quot; name=&quot;Read Survey Questions&quot; camunda:class=&quot;com.ifsworld.fnd.bpa.IfsProjectionDelegate&quot;&gt;
+      &lt;bpmn:extensionElements&gt;
+        &lt;camunda:inputOutput&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionAction&quot;&gt;READ&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionETagVariableName&quot;&gt;ETag&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionType&quot;&gt;Standard&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionName&quot;&gt;CCustomerSurveyQuestionsHandling&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionEntitySetName&quot;&gt;CCustSurveyQuestionsSet&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionCollectionVariableName&quot;&gt;CCustSurveyQuestionsSet_Set&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionIsCollection&quot;&gt;true&lt;/camunda:inputParameter&gt;
+          &lt;camunda:inputParameter name=&quot;ifsBpaProjectionParameters&quot;&gt;
+            &lt;camunda:map&gt;
+              &lt;camunda:entry key=&quot;$select&quot;&gt;Cf_Area,Cf_Survey_Question,Cf_Answer_Type&lt;/camunda:entry&gt;
+            &lt;/camunda:map&gt;
+          &lt;/camunda:inputParameter&gt;
+        &lt;/camunda:inputOutput&gt;
+      &lt;/bpmn:extensionElements&gt;
+      &lt;bpmn:incoming&gt;Flow_1qvtlsf&lt;/bpmn:incoming&gt;
+      &lt;bpmn:outgoing&gt;Flow_0m8w6id&lt;/bpmn:outgoing&gt;
+    &lt;/bpmn:serviceTask&gt;
+    &lt;bpmn:subProcess id=&quot;Activity_0csfhwv&quot;&gt;
+      &lt;bpmn:incoming&gt;Flow_0m8w6id&lt;/bpmn:incoming&gt;
+      &lt;bpmn:outgoing&gt;Flow_1uqj6z4&lt;/bpmn:outgoing&gt;
+      &lt;bpmn:multiInstanceLoopCharacteristics isSequential=&quot;true&quot; camunda:collection=&quot;CCustSurveyQuestionsSet_Set&quot; camunda:elementVariable=&quot;line&quot; /&gt;
+      &lt;bpmn:startEvent id=&quot;Event_0sb6jo1&quot;&gt;
+        &lt;bpmn:outgoing&gt;Flow_1mfkau9&lt;/bpmn:outgoing&gt;
+      &lt;/bpmn:startEvent&gt;
+      &lt;bpmn:sequenceFlow id=&quot;Flow_1mfkau9&quot; sourceRef=&quot;Event_0sb6jo1&quot; targetRef=&quot;Activity_0fiqury&quot; /&gt;
+      &lt;bpmn:endEvent id=&quot;Event_08gw53p&quot;&gt;
+        &lt;bpmn:incoming&gt;Flow_1d0h4h5&lt;/bpmn:incoming&gt;
+      &lt;/bpmn:endEvent&gt;
+      &lt;bpmn:serviceTask id=&quot;Activity_0fiqury&quot; name=&quot;Add Survey Question&quot; camunda:class=&quot;com.ifsworld.fnd.bpa.IfsProjectionDelegate&quot;&gt;
+        &lt;bpmn:extensionElements&gt;
+          &lt;camunda:inputOutput&gt;
+            &lt;camunda:inputParameter name=&quot;ifsBpaProjectionETagVariableName&quot;&gt;ETag&lt;/camunda:inputParameter&gt;
+            &lt;camunda:inputParameter name=&quot;ifsBpaProjectionType&quot;&gt;Standard&lt;/camunda:inputParameter&gt;
+            &lt;camunda:inputParameter name=&quot;ifsBpaProjectionAction&quot;&gt;CREATE&lt;/camunda:inputParameter&gt;
+            &lt;camunda:inputParameter name=&quot;ifsBpaProjectionName&quot;&gt;RequestHandling&lt;/camunda:inputParameter&gt;
+            &lt;camunda:inputParameter name=&quot;ifsBpaProjectionEntitySetName&quot;&gt;Reference_CCustomerSurvey&lt;/camunda:inputParameter&gt;
+            &lt;camunda:inputParameter name=&quot;ifsBpaProjectionParameters&quot;&gt;
+              &lt;camunda:map&gt;
+                &lt;camunda:entry key=&quot;Cf_Req_Id&quot;&gt;${ReqId}&lt;/camunda:entry&gt;
+                &lt;camunda:entry key=&quot;Cf_Area&quot;&gt;${line.Cf_Area}&lt;/camunda:entry&gt;
+                &lt;camunda:entry key=&quot;Cf_Survey_Question&quot;&gt;${line.Cf_Survey_Question}&lt;/camunda:entry&gt;
+                &lt;camunda:entry key=&quot;Cf_Answer_Type&quot;&gt;${line.Cf_Answer_Type}&lt;/camunda:entry&gt;
+              &lt;/camunda:map&gt;
+            &lt;/camunda:inputParameter&gt;
+          &lt;/camunda:inputOutput&gt;
+        &lt;/bpmn:extensionElements&gt;
+        &lt;bpmn:incoming&gt;Flow_1mfkau9&lt;/bpmn:incoming&gt;
+        &lt;bpmn:outgoing&gt;Flow_1d0h4h5&lt;/bpmn:outgoing&gt;
+      &lt;/bpmn:serviceTask&gt;
+      &lt;bpmn:sequenceFlow id=&quot;Flow_1d0h4h5&quot; sourceRef=&quot;Activity_0fiqury&quot; targetRef=&quot;Event_08gw53p&quot; /&gt;
+    &lt;/bpmn:subProcess&gt;
+    &lt;bpmn:sequenceFlow id=&quot;Flow_1qvtlsf&quot; sourceRef=&quot;StartEvent_1&quot; targetRef=&quot;Activity_0k4hu4h&quot; /&gt;
+    &lt;bpmn:endEvent id=&quot;Event_0n7gkbf&quot;&gt;
+      &lt;bpmn:incoming&gt;Flow_1uqj6z4&lt;/bpmn:incoming&gt;
+    &lt;/bpmn:endEvent&gt;
+    &lt;bpmn:sequenceFlow id=&quot;Flow_1uqj6z4&quot; sourceRef=&quot;Activity_0csfhwv&quot; targetRef=&quot;Event_0n7gkbf&quot; /&gt;
+  &lt;/bpmn:process&gt;
+  &lt;bpmndi:BPMNDiagram id=&quot;BPMNDiagram_1&quot;&gt;
+    &lt;bpmndi:BPMNPlane id=&quot;BPMNPlane_1&quot; bpmnElement=&quot;CAddSurveyQuestions&quot;&gt;
+      &lt;bpmndi:BPMNEdge id=&quot;Flow_1uqj6z4_di&quot; bpmnElement=&quot;Flow_1uqj6z4&quot;&gt;
+        &lt;di:waypoint x=&quot;940&quot; y=&quot;470&quot; /&gt;
+        &lt;di:waypoint x=&quot;1212&quot; y=&quot;470&quot; /&gt;
+      &lt;/bpmndi:BPMNEdge&gt;
+      &lt;bpmndi:BPMNEdge id=&quot;Flow_1qvtlsf_di&quot; bpmnElement=&quot;Flow_1qvtlsf&quot;&gt;
+        &lt;di:waypoint x=&quot;308&quot; y=&quot;470&quot; /&gt;
+        &lt;di:waypoint x=&quot;420&quot; y=&quot;470&quot; /&gt;
+      &lt;/bpmndi:BPMNEdge&gt;
+      &lt;bpmndi:BPMNEdge id=&quot;Flow_0m8w6id_di&quot; bpmnElement=&quot;Flow_0m8w6id&quot;&gt;
+        &lt;di:waypoint x=&quot;520&quot; y=&quot;470&quot; /&gt;
+        &lt;di:waypoint x=&quot;590&quot; y=&quot;470&quot; /&gt;
+      &lt;/bpmndi:BPMNEdge&gt;
+      &lt;bpmndi:BPMNShape id=&quot;_BPMNShape_StartEvent_2&quot; bpmnElement=&quot;StartEvent_1&quot;&gt;
+        &lt;dc:Bounds x=&quot;272&quot; y=&quot;452&quot; width=&quot;36&quot; height=&quot;36&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+      &lt;bpmndi:BPMNShape id=&quot;Activity_00i2fg4_di&quot; bpmnElement=&quot;Activity_0k4hu4h&quot;&gt;
+        &lt;dc:Bounds x=&quot;420&quot; y=&quot;430&quot; width=&quot;100&quot; height=&quot;80&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+      &lt;bpmndi:BPMNShape id=&quot;Activity_0csfhwv_di&quot; bpmnElement=&quot;Activity_0csfhwv&quot; isExpanded=&quot;true&quot;&gt;
+        &lt;dc:Bounds x=&quot;590&quot; y=&quot;370&quot; width=&quot;350&quot; height=&quot;200&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+      &lt;bpmndi:BPMNEdge id=&quot;Flow_1d0h4h5_di&quot; bpmnElement=&quot;Flow_1d0h4h5&quot;&gt;
+        &lt;di:waypoint x=&quot;830&quot; y=&quot;470&quot; /&gt;
+        &lt;di:waypoint x=&quot;882&quot; y=&quot;470&quot; /&gt;
+      &lt;/bpmndi:BPMNEdge&gt;
+      &lt;bpmndi:BPMNEdge id=&quot;Flow_1mfkau9_di&quot; bpmnElement=&quot;Flow_1mfkau9&quot;&gt;
+        &lt;di:waypoint x=&quot;666&quot; y=&quot;470&quot; /&gt;
+        &lt;di:waypoint x=&quot;730&quot; y=&quot;470&quot; /&gt;
+      &lt;/bpmndi:BPMNEdge&gt;
+      &lt;bpmndi:BPMNShape id=&quot;Event_0sb6jo1_di&quot; bpmnElement=&quot;Event_0sb6jo1&quot;&gt;
+        &lt;dc:Bounds x=&quot;630&quot; y=&quot;452&quot; width=&quot;36&quot; height=&quot;36&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+      &lt;bpmndi:BPMNShape id=&quot;Event_08gw53p_di&quot; bpmnElement=&quot;Event_08gw53p&quot;&gt;
+        &lt;dc:Bounds x=&quot;882&quot; y=&quot;452&quot; width=&quot;36&quot; height=&quot;36&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+      &lt;bpmndi:BPMNShape id=&quot;Activity_05bdpty_di&quot; bpmnElement=&quot;Activity_0fiqury&quot;&gt;
+        &lt;dc:Bounds x=&quot;730&quot; y=&quot;430&quot; width=&quot;100&quot; height=&quot;80&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+      &lt;bpmndi:BPMNShape id=&quot;Event_0n7gkbf_di&quot; bpmnElement=&quot;Event_0n7gkbf&quot;&gt;
+        &lt;dc:Bounds x=&quot;1212&quot; y=&quot;452&quot; width=&quot;36&quot; height=&quot;36&quot; /&gt;
+      &lt;/bpmndi:BPMNShape&gt;
+    &lt;/bpmndi:BPMNPlane&gt;
+  &lt;/bpmndi:BPMNDiagram&gt;
+&lt;/bpmn:definitions&gt;
+</BPA_DIAGRAM>
+    <VERSION>version_4</VERSION>
+    <DEPLOY_STATUS_DB>ACTIVE</DEPLOY_STATUS_DB>
+    <LOCKED_STATUS_DB>PERMANENT_LOCK</LOCKED_STATUS_DB>
+    <LOCKED_USER>160892</LOCKED_USER>
+    <DEPLOYED_USER>160892</DEPLOYED_USER>
+    <MODULE/>
+    <IS_TEMPLATE>FALSE</IS_TEMPLATE>
+    <IS_COMMAND_COMPATIBLE>TRUE</IS_COMMAND_COMPATIBLE>
+    <DESCRIPTION/>
+    <BPMN_VERSION_ROWKEY>327B20ABE9FFB260E063E49FF20A9C88</BPMN_VERSION_ROWKEY>
+    <BPMN_VERSION_ROWVERSION>20250424085652</BPMN_VERSION_ROWVERSION>
+    <BPMNPROCESS_ROWKEY>22EB176E96A01F71E063E56FEC0A6603</BPMNPROCESS_ROWKEY>
+    <BPMNPROCESS_ROWVERSION>20240925053547</BPMNPROCESS_ROWVERSION>
+    <DEPLOY_NAME>CAddSurveyQuestions</DEPLOY_NAME>
+  </WORKFLOW>
+</CUSTOM_OBJECT>

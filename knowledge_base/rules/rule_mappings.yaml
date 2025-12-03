@@ -1,0 +1,266 @@
+version: "1.0"
+last_updated: "2025-12-01"
+description: "Configuration Type to Rule Mappings - Defines which rules apply to which configuration types"
+
+# Configuration Type Definitions and Applicable Rules
+configuration_types:
+  
+  # Application Configuration Package
+  APPLICATION_CONFIGURATION:
+    display_name: "Application Configuration Package (ACP)"
+    description: "IFS Cloud Application Configuration Package exports containing multiple configuration items"
+    applicable_rules:
+      # ACP-specific rules (all)
+      - "IFS-ACP-001"  # ACP Naming Convention
+      - "IFS-ACP-002"  # Initial ACP Version Numbering
+      - "IFS-ACP-003"  # Pre-Production ACP Validation
+      # Relevant Configuration Best Practices
+      - "IFS-CFG-006"  # Configuration Package Deployment Strategy
+      - "IFS-CFG-007"  # Configuration Change Impact Analysis
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-013"  # Configuration Version Control
+      - "IFS-CFG-015"  # Configuration Upgrade & Migration Strategy
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      root_element: "APPLICATION_CONFIGURATION"
+      filename_patterns: ["ApplicationConfigurationPackage", "ACP"]
+  
+  # Aurena Page Group / Client Metadata
+  AURENA_PAGE_GROUP:
+    display_name: "Aurena Page Group / Client Metadata"
+    description: "Client-side page configurations and metadata for Aurena UI"
+    applicable_rules:
+      # Configuration Best Practices (selective)
+      - "IFS-CFG-001"  # Projection Configuration - Selective Attributes
+      - "IFS-CFG-002"  # Projection Configuration - Avoid Over-Customization
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-009"  # Configuration Layering and Modularity
+      - "IFS-CFG-010"  # Avoiding Configuration Anti-Patterns
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "AURENA_PAGE_GROUP"
+      filename_patterns: ["AurenaPageGroup", "ClientMetadata"]
+  
+  # Custom Fields / Attributes
+  CUSTOM_FIELD:
+    display_name: "Custom Field / Attribute"
+    description: "Custom field and attribute configurations"
+    applicable_rules:
+      # Custom field rules (all)
+      - "IFS-ATTR-001"  # Custom Field Naming - C_ Prefix
+      - "IFS-ATTR-002"  # Custom Field Documentation
+      # Performance
+      - "IFS-PERF-003"  # Read-Only Attribute SQL Performance
+      # Configuration Best Practices
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-010"  # Avoiding Configuration Anti-Patterns
+      - "IFS-CFG-011"  # Custom Event Configuration Best Practices
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "CUSTOM_FIELD"
+      filename_patterns: ["CustomField", "CustomAttribute"]
+  
+  # Custom Events
+  CUSTOM_EVENT:
+    display_name: "Custom Event"
+    description: "Custom event configurations and triggers"
+    applicable_rules:
+      # Custom event rules (all)
+      - "IFS-EVT-001"  # Custom Event Naming - C_ Prefix
+      - "IFS-EVT-002"  # Custom Event ID Naming
+      - "IFS-EVT-003"  # Custom Event Description
+      # Performance
+      - "IFS-PERF-001"  # Custom Event Online SQL Performance
+      # Configuration Best Practices
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-010"  # Avoiding Configuration Anti-Patterns
+      - "IFS-CFG-011"  # Custom Event Configuration Best Practices
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "CUSTOM_EVENT"
+      filename_patterns: ["CustomEvent", "Event"]
+  
+  # Business Process Automation / Workflows
+  BUSINESS_PROCESS_AUTOMATION:
+    display_name: "Business Process Automation (BPA) / Workflow"
+    description: "Workflow and BPA configurations"
+    applicable_rules:
+      # Workflow rules (all)
+      - "IFS-WF-001"  # Workflow Process Key - bpa Prefix
+      - "IFS-WF-002"  # Process Key CamelCase Convention
+      - "IFS-WF-003"  # Descriptive Process Key Names
+      - "IFS-WF-004"  # Process Key Matches Deployment Name
+      # BPA Validation rules (all)
+      - "IFS-BPA-001"  # API Read Task - Selective Attributes
+      - "IFS-BPA-002"  # API Read Task - Appropriate Filtering
+      - "IFS-BPA-003"  # Loop and Recursion Complexity
+      - "IFS-BPA-004"  # Workflow Complexity Assessment
+      - "IFS-BPA-005"  # Cascading Workflow Impact
+      - "IFS-BPA-006"  # Workflow JavaScript Code Quality
+      # Performance
+      - "IFS-PERF-001"  # Custom Event Online SQL Performance
+      # Configuration Best Practices
+      - "IFS-CFG-007"  # Configuration Change Impact Analysis
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-010"  # Avoiding Configuration Anti-Patterns
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "BUSINESS_PROCESS_AUTOMATION"
+      filename_patterns: ["BPA", "Workflow", "BusinessProcess"]
+  
+  # Data Migration Jobs
+  DATA_MIGRATION_JOB:
+    display_name: "Data Migration Job"
+    description: "Data migration job configurations"
+    applicable_rules:
+      # Migration rules (all)
+      - "IFS-MIG-001"  # Migration Job Naming - C_ Prefix
+      - "IFS-MIG-002"  # Migration Job ID Naming
+      - "IFS-MIG-003"  # Migration Job Description
+      - "IFS-MIG-004"  # Migration Job Version Tracking
+      # Configuration Best Practices
+      - "IFS-CFG-007"  # Configuration Change Impact Analysis
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      - "IFS-CFG-013"  # Configuration Version Control
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "DATA_MIGRATION_JOB"
+      filename_patterns: ["DataMigration", "MigrationJob"]
+  
+  # Quick Reports
+  QUICK_REPORT:
+    display_name: "Quick Report"
+    description: "Quick report configurations"
+    applicable_rules:
+      # Report rules (all)
+      - "IFS-REP-001"  # Quick Report Title Standards
+      - "IFS-REP-002"  # Quick Report Change History
+      # Performance
+      - "IFS-PERF-002"  # Quick Report SQL Performance
+      # Configuration Best Practices
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "QUICK_REPORT"
+      filename_patterns: ["QuickReport", "Report"]
+  
+  # Lobby Elements
+  LOBBY_ELEMENT:
+    display_name: "Lobby Element"
+    description: "Lobby element configurations (widgets, dashboards, data sources)"
+    applicable_rules:
+      # Lobby rules (all)
+      - "IFS-LOB-001"  # Lobby Element Naming - C_ Prefix
+      - "IFS-LOB-002"  # SQL Data Source Naming
+      - "IFS-LOB-003"  # Lobby SQL Query Performance
+      - "IFS-LOB-004"  # Projection Data Source Naming
+      - "IFS-LOB-005"  # OData Protocol Compliance
+      # Performance (all)
+      - "IFS-PERF-001"  # Custom Event Online SQL Performance
+      - "IFS-PERF-002"  # Quick Report SQL Performance
+      - "IFS-PERF-003"  # Read-Only Attribute SQL Performance
+      # Configuration Best Practices
+      - "IFS-CFG-001"  # Projection Configuration
+      - "IFS-CFG-004"  # Custom Views - Performance & Security
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "LOBBY_ELEMENT"
+      filename_patterns: ["Lobby", "Widget", "Dashboard"]
+  
+  # Projection Configuration
+  PROJECTION:
+    display_name: "Projection Configuration"
+    description: "IFS Cloud projection configurations"
+    applicable_rules:
+      # Configuration Best Practices (projection-focused)
+      - "IFS-CFG-001"  # Projection Configuration - Selective Attributes
+      - "IFS-CFG-002"  # Projection Configuration - Avoid Over-Customization
+      - "IFS-CFG-004"  # Custom Views - Performance & Security
+      - "IFS-CFG-005"  # Configuration vs Customization Decision
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-009"  # Configuration Layering and Modularity
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      - "IFS-LOB-005"  # OData Protocol Compliance
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "PROJECTION"
+      filename_patterns: ["Projection", ".projection."]
+  
+  # Custom Utility Package
+  CUSTOM_UTILITY_PACKAGE:
+    display_name: "Custom Utility Package"
+    description: "Custom utility packages and views"
+    applicable_rules:
+      # Configuration Best Practices
+      - "IFS-CFG-003"  # Custom Utility Packages - Proper Use Cases
+      - "IFS-CFG-004"  # Custom Views - Performance & Security
+      - "IFS-CFG-005"  # Configuration vs Customization Decision
+      - "IFS-CFG-008"  # Configuration Documentation Standards
+      - "IFS-CFG-010"  # Avoiding Configuration Anti-Patterns
+      - "IFS-CFG-012"  # Configuration Testing and Validation
+      # Security
+      - "IFS-SEC-001"  # Version Control Information
+      # All XML checks apply
+      - "XML-*"
+    detection_patterns:
+      type_element: "CUSTOM_UTILITY_PACKAGE"
+      filename_patterns: ["CustomUtilityPackage", "UtilityPackage", "CustomView"]
+
+# Default fallback for unknown types
+DEFAULT:
+  display_name: "Unknown Configuration Type"
+  description: "Configuration type could not be determined - applying general rules only"
+  applicable_rules:
+    # General Configuration Best Practices
+    - "IFS-CFG-005"  # Configuration vs Customization Decision
+    - "IFS-CFG-008"  # Configuration Documentation Standards
+    - "IFS-CFG-010"  # Avoiding Configuration Anti-Patterns
+    - "IFS-CFG-012"  # Configuration Testing and Validation
+    # Security
+    - "IFS-SEC-001"  # Version Control Information
+    # All XML checks apply
+    - "XML-*"
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,577 @@
+version: "2.1"
+last_updated: "2025-12-01"
+description: "IFS Cloud Configuration Standards - Based on SetOfInstructions.pdf and ConfigurationBestPractices.pdf"
+source: "SetOfInstructions.pdf, ConfigurationBestPractices.pdf - IFS Configuration Best Practices"
+
+rules:
+  # ============================================================================
+  # 01. APPLICATION CONFIGURATION PACKAGES (ACP)
+  # ============================================================================
+  
+  - id: IFS-ACP-001
+    code: ACP-001
+    name: "ACP Naming Convention - Sequence Format"
+    category: configuration_packages
+    severity: critical
+    description: "Application Configuration Package (ACP) names must follow the standardized sequence format: OS_<Year>_<Sequence> (e.g., OS_2025_001, OS_2025_002). Deviation from this naming convention is only permitted when explicitly requested by the customer in writing."
+    rationale: "Standardized naming ensures consistency across deployments, enables easy identification and tracking of configuration packages, and facilitates version management and deployment history."
+    recommendation: "Always use the format OS_YYYY_XXX where YYYY is the current year and XXX is a sequential number (001, 002, etc.). Document any customer-requested deviations in the ACP notes."
+    tags: [acp, naming, standards, convention]
+    created_date: "2025-11-28"
+
+  - id: IFS-ACP-002
+    code: ACP-002
+    name: "Initial ACP Version Numbering"
+    category: configuration_packages
+    severity: high
+    description: "When exporting a fresh (new) Application Configuration Package, the version number must always be set to 1.0. This must be entered manually in the Version field during the export process."
+    rationale: "Consistent initial versioning establishes a clear baseline for tracking changes, enables proper version control, and maintains deployment history integrity across all configuration packages."
+    recommendation: "Before exporting a new ACP, manually verify and set the Version field to '1.0'. For subsequent exports of the same configuration, increment appropriately (1.1, 1.2, 2.0, etc.)."
+    tags: [acp, versioning, export, initialization]
+    created_date: "2025-11-28"
+
+  - id: IFS-ACP-003
+    code: ACP-003
+    name: "Pre-Production ACP Validation"
+    category: configuration_packages
+    severity: critical
+    description: "Before deploying any Application Configuration Package to Production environment, it must be completely free of warnings and invalid configurations. Zero tolerance policy applies - even minor warnings must be resolved."
+    rationale: "Warnings and invalid configurations can cause runtime errors, data corruption, system instability, or service disruptions in production. Prevention at deployment time avoids costly production incidents."
+    recommendation: "Execute full validation checks in test/UAT environment. Review and resolve all warnings and errors. Document validation results. Only deploy after achieving 100% clean validation status."
+    tags: [acp, deployment, validation, production, quality-assurance]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 02. CUSTOM ATTRIBUTES/FIELDS
+  # ============================================================================
+
+  - id: IFS-ATTR-001
+    code: ATTR-001
+    name: "Custom Field Naming - C_ Prefix Standard"
+    category: custom_attributes
+    severity: high
+    description: "All custom fields and attributes must be prefixed with 'C_' (e.g., C_CustomerCategory, C_OrderPriority, C_ApprovalStatus) unless the customer has specifically requested an alternative naming convention."
+    rationale: "The 'C_' prefix clearly distinguishes customizations from standard IFS fields, prevents naming conflicts with future IFS updates, and simplifies identification during maintenance and troubleshooting."
+    recommendation: "Apply the 'C_' prefix consistently to all custom field names. Use clear, descriptive names after the prefix. Example: C_CustomerCategory, C_ShippingMethod, C_TaxExemptStatus."
+    tags: [custom-fields, naming, prefix, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-ATTR-002
+    code: ATTR-002
+    name: "Custom Field Documentation Standards"
+    category: custom_attributes
+    severity: high
+    description: "Every custom field must include a meaningful comment that explains its purpose and references the associated Ticket/Case ID. This documentation is mandatory and must be added at the time of field creation."
+    rationale: "Comprehensive documentation enables traceability to business requirements, facilitates knowledge transfer, simplifies maintenance, and provides context for future developers reviewing the customization."
+    recommendation: "Use the format: '[Business Purpose Description] - Ticket: [CASE-XXXXX]'. Example: 'Tracks customer loyalty tier for discount calculations - Ticket: CASE-12345'."
+    tags: [custom-fields, documentation, traceability, compliance]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 03. CUSTOM EVENTS
+  # ============================================================================
+
+  - id: IFS-EVT-001
+    code: EVT-001
+    name: "Custom Event Naming - C_ Prefix Standard"
+    category: custom_events
+    severity: high
+    description: "The custom event name in the <NAME> element must be prefixed with 'C_' (e.g., <NAME>C_MANAGE_CUST_SURVEY</NAME>) unless the customer has specifically requested an alternative naming convention. IMPORTANT: This rule applies only to Events themselves, specifically the <NAME> element. This rule does NOT apply to event parameters (<EVENT_PARAMETERS>). Event parameters should not be validated according to this naming convention."
+    rationale: "The 'C_' prefix distinguishes custom events from standard IFS events, prevents conflicts with system events, and makes custom logic easily identifiable during debugging and maintenance."
+    recommendation: "Apply the 'C_' prefix to the custom event name in the <NAME> element. Use descriptive, action-oriented names that clearly indicate the event's purpose. Example: <NAME>C_MANAGE_CUST_SURVEY</NAME>. IMPORTANT: Do not apply this rule to <EVENT_PARAMETERS> elements. Event parameters are separate from the event itself and should not be checked according to this rule."
+    tags: [custom-events, naming, prefix, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-EVT-002
+    code: EVT-002
+    name: "Custom Event ID Naming Conventions"
+    category: custom_events
+    severity: medium
+    description: "The event ID in the <EVENT_ID> element must use meaningful, descriptive names that clearly indicate the event's purpose (e.g., <EVENT_ID>C_MANAGE_CUST_SURVEY</EVENT_ID>). Maximum length is 25 characters. Use clear, business-relevant terminology that makes the event self-documenting. IMPORTANT: This rule applies only to Events themselves, specifically the <EVENT_ID> element. This rule does NOT apply to event parameters (<EVENT_PARAMETERS>). Event parameters should not be validated according to this naming convention."
+    rationale: "Meaningful event IDs improve code readability, simplify troubleshooting, and reduce the learning curve for developers working with the system. Well-named events serve as inline documentation."
+    recommendation: "Choose names for the <EVENT_ID> element that describe the business action or trigger. Keep within 25 characters. Example: <EVENT_ID>C_MANAGE_CUST_SURVEY</EVENT_ID>. IMPORTANT: Do not apply this rule to <EVENT_PARAMETERS> elements. Event parameters are separate from the event itself and should not be checked according to this rule."
+    tags: [custom-events, naming, clarity, best-practices]
+    created_date: "2025-11-28"
+
+  - id: IFS-EVT-003
+    code: EVT-003
+    name: "Custom Event Description Requirements"
+    category: custom_events
+    severity: high
+    description: "The event description in the <EVENT_DESCRIPTION/> element must include a comprehensive description that explains: (1) What triggers the event, (2) What the event does, (3) What the expected outcome is. This description is mandatory for all custom events. IMPORTANT: This rule applies only to Events themselves, specifically the <EVENT_DESCRIPTION/> element. This rule does NOT apply to event parameters (<EVENT_PARAMETERS>). Event parameters should not be validated according to this description requirement."
+    rationale: "Clear descriptions enable proper event usage, facilitate team collaboration, support effective debugging, and serve as essential documentation for maintenance and future enhancements."
+    recommendation: "Write descriptions in the <EVENT_DESCRIPTION/> element that answer: 'When does this fire?', 'What does it do?', 'What is the result?'. Example: 'Triggered when order status changes to APPROVED. Validates credit limit and inventory. Sends notification to warehouse.'. IMPORTANT: Do not apply this rule to <EVENT_PARAMETERS> elements. Event parameters are separate from the event itself and should not be checked according to this rule."
+    tags: [custom-events, documentation, description, standards]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 04. WORKFLOWS (BPA)
+  # ============================================================================
+
+  - id: IFS-WF-001
+    code: WF-001
+    name: "Workflow Process Key - bpa Prefix Standard"
+    category: workflows
+    severity: high
+    description: "All workflow Process Keys must use the 'bpa' prefix (e.g., bpaCustomerOrderApproval, bpaInvoiceProcessing) unless the customer has specifically requested an alternative prefix."
+    rationale: "Standardized 'bpa' prefix identifies Business Process Automation workflows consistently, distinguishes them from other system processes, and maintains organizational naming conventions."
+    recommendation: "Use 'bpa' as the prefix for all Process Keys. Follow with a descriptive camelCase name. Examples: bpaCustomerOrderApproval, bpaInventoryReplenishment, bpaInvoiceApproval."
+    tags: [workflows, bpa, naming, prefix, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-WF-002
+    code: WF-002
+    name: "Process Key CamelCase Convention"
+    category: workflows
+    severity: high
+    description: "Process Keys must strictly follow camelCase notation (e.g., bpaCustomerOrderApproval). Do not use underscores, hyphens, or other separators. First word after prefix should start lowercase, subsequent words capitalized."
+    rationale: "Consistent camelCase notation improves readability, aligns with JavaScript conventions, follows IFS best practices, and ensures compatibility with API integrations."
+    recommendation: "Format: bpaFirstWordSecondWordThirdWord. Correct: bpaCustomerOrderApproval. Incorrect: bpa_customer_order_approval, bpa-customer-order-approval, BpaCustomerOrderApproval."
+    tags: [workflows, naming, convention, camelcase, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-WF-003
+    code: WF-003
+    name: "Descriptive Process Key Names"
+    category: workflows
+    severity: medium
+    description: "Process Keys must use meaningful, business-relevant names that clearly describe the workflow's purpose and function. Avoid abbreviations unless they are well-established business terms."
+    rationale: "Descriptive names make workflows self-documenting, reduce the need for external documentation, improve team communication, and simplify workflow identification during debugging."
+    recommendation: "Use full words that describe the business process. Include the main entity and action. Examples: bpaInvoiceApprovalProcess, bpaCustomerCreditCheck, bpaPurchaseOrderGeneration."
+    tags: [workflows, naming, clarity, best-practices]
+    created_date: "2025-11-28"
+
+  - id: IFS-WF-004
+    code: WF-004
+    name: "Process Key Matches Deployment Name"
+    category: workflows
+    severity: medium
+    description: "The Deployment Name field must be set to match the Process Key exactly. This one-to-one correspondence is mandatory for all workflow deployments to avoid debugging confusion."
+    rationale: "Matching names eliminate confusion during troubleshooting, simplify log analysis, make deployment tracking straightforward, and reduce errors in production incident resolution."
+    recommendation: "When creating or updating a workflow, set the Deployment Name field to exactly match the Process Key. Example: Process Key = bpaOrderApproval, Deployment Name = bpaOrderApproval."
+    tags: [workflows, deployment, debugging, standards, consistency]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 05. DATA MIGRATION
+  # ============================================================================
+
+  - id: IFS-MIG-001
+    code: MIG-001
+    name: "Migration Job Naming - C_ Prefix Standard"
+    category: data_migration
+    severity: high
+    description: "All Data Migration Job names must be prefixed with 'C_' (e.g., C_CustomerDataImport, C_ProductMigration) unless the customer has specifically requested an alternative naming convention."
+    rationale: "The 'C_' prefix clearly distinguishes custom migration jobs from standard IFS migration jobs, prevents naming conflicts, and facilitates identification during maintenance."
+    recommendation: "Prefix all Migration Job names with 'C_'. Use descriptive names that indicate the data being migrated. Examples: C_CustomerDataImport, C_OrderHistoryMigration, C_InventoryBalanceLoad."
+    tags: [migration, naming, prefix, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-MIG-002
+    code: MIG-002
+    name: "Migration Job ID Naming Standards"
+    category: data_migration
+    severity: medium
+    description: "Job IDs must use meaningful, descriptive names that clearly indicate the migration's purpose. Maximum length is 22 characters. Use uppercase with underscores for separation (e.g., C_CUST_DATA_IMPORT)."
+    rationale: "Descriptive Job IDs make migration jobs easy to identify in logs and job queues, improve operational efficiency, and reduce errors during migration execution."
+    recommendation: "Use clear abbreviations within 22 character limit. Format: C_[ENTITY]_[ACTION]. Examples: C_CUST_DATA_IMPORT, C_ORD_HIST_LOAD, C_INV_BAL_UPDATE."
+    tags: [migration, naming, clarity, job-id]
+    created_date: "2025-11-28"
+
+  - id: IFS-MIG-003
+    code: MIG-003
+    name: "Migration Job Description Requirements"
+    category: data_migration
+    severity: high
+    description: "All Migration Jobs must include a meaningful description that explains: (1) What data is being migrated, (2) The source system/format, (3) Any transformations applied, (4) Expected record counts."
+    rationale: "Comprehensive descriptions provide essential context for migration execution, support troubleshooting, enable knowledge transfer, and serve as operational documentation."
+    recommendation: "Write clear descriptions covering data source, transformation logic, and expected results. Example: 'Migrates customer master data from legacy CRM system. Transforms address format and validates tax IDs. Approx. 50,000 records.'."
+    tags: [migration, documentation, description, best-practices]
+    created_date: "2025-11-28"
+
+  - id: IFS-MIG-004
+    code: MIG-004
+    name: "Migration Job Version Tracking"
+    category: data_migration
+    severity: high
+    description: "The Notes field must be used for version tracking and change documentation. For any changes to existing Migration Jobs, document: date, change description, modified by, and reason for change."
+    rationale: "Version tracking in Notes field enables change history, supports audit requirements, facilitates rollback if needed, and provides context for future modifications."
+    recommendation: "Format: '[YYYY-MM-DD] [Initials] - [Change description]'. Example: '2025-11-28 JS - Added customer category field mapping. Modified address validation logic for new format.'."
+    tags: [migration, versioning, documentation, change-management]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 06. QUICK REPORTS
+  # ============================================================================
+
+  - id: IFS-REP-001
+    code: REP-001
+    name: "Quick Report Title Standards"
+    category: quick_reports
+    severity: medium
+    description: "Quick Report titles must be descriptive, accurate, and clearly indicate the report's purpose and content. Titles should follow a consistent format: [Entity] - [Purpose] (e.g., 'Customer Orders - Pending Approval')."
+    rationale: "Clear, consistent titles help users quickly identify and locate reports, improve user experience, reduce training time, and maintain organizational report standards."
+    recommendation: "Use format: '[Primary Entity] - [Report Purpose]'. Be specific and descriptive. Examples: 'Sales Orders - Overdue Shipments', 'Inventory - Low Stock Alert', 'Customers - Credit Limit Exceeded'."
+    tags: [reports, naming, clarity, user-experience]
+    created_date: "2025-11-28"
+
+  - id: IFS-REP-002
+    code: REP-002
+    name: "Quick Report Change History Documentation"
+    category: quick_reports
+    severity: medium
+    description: "The comment section must be used as a change history log. Document all modifications with: date, modifier, change description, and reason. Maintain chronological order with most recent changes at the top."
+    rationale: "Comment history tracks report evolution, supports troubleshooting when results change, enables rollback of problematic changes, and provides audit trail for compliance."
+    recommendation: "Format: '[YYYY-MM-DD] [Initials]: [Change description]'. Example: '2025-11-28 JS: Added customer category filter. Modified date range to last 90 days. Requested by Sales Manager - Ticket CASE-12345'."
+    tags: [reports, documentation, history, change-management]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 07. LOBBY ELEMENTS
+  # ============================================================================
+
+  - id: IFS-LOB-001
+    code: LOB-001
+    name: "Lobby Element Naming - C_ Prefix Standard"
+    category: lobby
+    severity: high
+    description: "All custom lobby elements (widgets, dashboards, data sources) must be prefixed with 'C_' (e.g., C_DashboardWidget, C_SalesMetrics) unless the customer has specifically requested an alternative prefix."
+    rationale: "The 'C_' prefix distinguishes custom lobby elements from standard IFS elements, prevents naming conflicts during upgrades, and simplifies identification of customizations."
+    recommendation: "Prefix all lobby element names with 'C_'. Use descriptive names that indicate the element's purpose. Examples: C_SalesDashboard, C_InventoryWidget, C_CustomerMetrics."
+    tags: [lobby, naming, prefix, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-LOB-002
+    code: LOB-002
+    name: "SQL Data Source Naming Standard"
+    category: lobby
+    severity: high
+    description: "SQL-type lobby Data Sources must be prefixed with 'C_' (e.g., C_CustomerStatistics, C_OrderMetrics). This applies to all Data Sources that use direct SQL queries."
+    rationale: "Consistent naming identifies custom SQL data sources, prevents conflicts with standard data sources, and makes custom data queries easily identifiable during performance tuning."
+    recommendation: "Prefix SQL Data Source names with 'C_' followed by a descriptive name indicating the data provided. Examples: C_CustomerStatistics, C_MonthlyRevenue, C_InventoryLevels."
+    tags: [lobby, data-source, sql, naming, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-LOB-003
+    code: LOB-003
+    name: "Lobby SQL Query Performance Optimization"
+    category: lobby
+    severity: critical
+    description: "All SQL queries used in lobby Data Sources must be thoroughly optimized for performance. Lobby elements load frequently and must execute quickly. Poorly optimized queries can severely impact system performance."
+    rationale: "Lobby elements refresh frequently throughout the day. Unoptimized queries multiply their performance impact across all users, leading to system slowdowns, poor user experience, and increased database load."
+    recommendation: "Best practices: (1) Use appropriate indexes, (2) Avoid SELECT *, select only needed columns, (3) Use WHERE clauses to limit results, (4) Avoid complex JOINs when possible, (5) Test query performance under load, (6) Set appropriate data refresh intervals."
+    tags: [lobby, sql, performance, optimization, critical]
+    created_date: "2025-11-28"
+
+  - id: IFS-LOB-004
+    code: LOB-004
+    name: "Projection Data Source Naming Standard"
+    category: lobby
+    severity: high
+    description: "Projection-type lobby Data Sources must be prefixed with 'C_' (e.g., C_OrderProjection, C_CustomerView). This applies to all Data Sources that use IFS Projections/OData endpoints."
+    rationale: "Consistent naming helps identify custom projection data sources, maintains naming standards, and distinguishes custom projections from standard IFS projections."
+    recommendation: "Prefix Projection Data Source names with 'C_' followed by descriptive name. Examples: C_OrderProjection, C_CustomerDetailView, C_InventoryProjection."
+    tags: [lobby, data-source, projection, naming, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-LOB-005
+    code: LOB-005
+    name: "OData Protocol Compliance for Projections"
+    category: lobby
+    severity: high
+    description: "All filtration criteria for Projection Data Sources must strictly adhere to OData protocol standards. This includes proper use of $filter, $select, $top, $skip, $orderby, and other OData query options."
+    rationale: "OData compliance ensures proper API communication, prevents query errors, maintains compatibility with IFS updates, and enables efficient data retrieval."
+    recommendation: "Follow OData 4.0 standards. Use proper syntax for filters: $filter=(Status eq 'ACTIVE'), $select=OrderNo,CustomerNo, $top=100. Validate queries against OData specifications before deployment."
+    tags: [lobby, projection, odata, standards, api]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 08. PERFORMANCE BOTTLENECK DETECTION
+  # ============================================================================
+
+  - id: IFS-PERF-001
+    code: PERF-001
+    name: "Custom Event Online SQL Performance Validation"
+    category: performance
+    severity: critical
+    description: "All custom event actions of type 'Online SQL' must undergo thorough performance validation before deployment. Online SQL executes synchronously and can block user operations if slow."
+    rationale: "Inefficient SQL in custom events executes during user transactions, causing delays, timeout errors, and poor user experience. Performance issues multiply across all users triggering the event."
+    recommendation: "Validation checklist: (1) Test query execution time (<500ms target), (2) Verify proper indexes exist, (3) Review execution plan, (4) Test under load conditions, (5) Consider if async processing is more appropriate, (6) Document expected execution time."
+    tags: [performance, custom-events, sql, validation, critical]
+    created_date: "2025-11-28"
+
+  - id: IFS-PERF-002
+    code: PERF-002
+    name: "Quick Report SQL Performance Validation"
+    category: performance
+    severity: critical
+    description: "Quick Reports containing SQL SELECT statements must be validated for performance bottlenecks. Reports should execute within acceptable timeframes (target: <5 seconds for standard reports)."
+    rationale: "Slow-running reports frustrate users, consume database resources, and can impact overall system performance, especially when multiple users run reports simultaneously."
+    recommendation: "Optimization strategies: (1) Add appropriate indexes for WHERE/JOIN clauses, (2) Limit result sets with WHERE conditions, (3) Avoid SELECT *, specify needed columns, (4) Minimize complex JOINs, (5) Consider materialized views for complex aggregations, (6) Test with production-sized datasets."
+    tags: [performance, reports, sql, validation, optimization]
+    created_date: "2025-11-28"
+
+  - id: IFS-PERF-003
+    code: PERF-003
+    name: "Read-Only Attribute SQL Performance Validation"
+    category: performance
+    severity: critical
+    description: "Read-only custom attributes that use SQL SELECT statements require critical performance validation. These attributes execute every time a record is displayed, multiplying performance impact significantly."
+    rationale: "Read-only attributes execute for every record displayed in lists, searches, and forms. Poor performance multiplies across all records and users, causing severe system slowdowns and poor user experience."
+    recommendation: "Critical optimizations: (1) Ensure queries execute in <100ms, (2) Use highly selective indexes, (3) Avoid subqueries - use JOINs instead, (4) Consider caching strategies, (5) Limit to essential attributes only, (6) Test with 100+ record displays, (7) Use function-based indexes if needed."
+    tags: [performance, custom-attributes, sql, validation, critical-optimization]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 09. WORKFLOW (BPA) VALIDATION
+  # ============================================================================
+
+  - id: IFS-BPA-001
+    code: BPA-001
+    name: "API Read Task - Selective Attribute Retrieval"
+    category: workflow_validation
+    severity: high
+    description: "All API Read tasks in workflows must use the $select parameter to retrieve only the specific attributes required for the workflow logic. Never retrieve all fields unless absolutely necessary."
+    rationale: "Retrieving unnecessary fields increases network traffic, API response time, memory consumption, and overall workflow execution time. Selective retrieval is a core performance optimization principle."
+    recommendation: "Always specify required fields: $select=OrderNo,CustomerNo,OrderDate,Status. Review each API call and identify minimum required fields. Remove unused fields from $select clause. Document why each field is needed."
+    tags: [workflows, api, performance, optimization, $select]
+    created_date: "2025-11-28"
+
+  - id: IFS-BPA-002
+    code: BPA-002
+    name: "API Read Task - Appropriate Filtering"
+    category: workflow_validation
+    severity: high
+    description: "All API Read tasks must apply appropriate $filter parameters to limit data loads. Never retrieve unfiltered datasets. Always apply business logic filters to minimize result sets."
+    rationale: "Unfiltered API calls can retrieve thousands of records unnecessarily, causing memory issues, performance degradation, and workflow failures. Proper filtering is essential for scalable workflows."
+    recommendation: "Apply filters: $filter=(Status eq 'PENDING' and OrderDate ge DateTime'2025-01-01'). Use AND logic to narrow results. Filter at the API level rather than in code. Consider pagination for large datasets using $top and $skip."
+    tags: [workflows, api, filtering, performance, optimization]
+    created_date: "2025-11-28"
+
+  - id: IFS-BPA-003
+    code: BPA-003
+    name: "Loop and Recursion Complexity Control"
+    category: workflow_validation
+    severity: critical
+    description: "Workflows must avoid heavy use of loops, deep recursion, or excessive dynamic routing. Set maximum iteration limits. Consider batch processing alternatives for high-volume scenarios."
+    rationale: "Excessive loops and recursion dramatically increase execution time, memory consumption, and risk of timeouts or system resource exhaustion. They are common causes of workflow failures in production."
+    recommendation: "Best practices: (1) Limit loops to <100 iterations, (2) Implement loop counters and max iteration checks, (3) Avoid recursion depth >5 levels, (4) Use batch API operations instead of loops, (5) Consider scheduled batch jobs for bulk processing, (6) Add timeout protections."
+    tags: [workflows, loops, recursion, performance, complexity, critical]
+    created_date: "2025-11-28"
+
+  - id: IFS-BPA-004
+    code: BPA-004
+    name: "Workflow Complexity and Maintainability Assessment"
+    category: workflow_validation
+    severity: high
+    description: "Workflows must be assessed for complexity. Limit nested conditions to 3 levels deep. Minimize parallel branches. Complex workflows should be split into smaller, manageable sub-workflows."
+    rationale: "Highly complex workflows are difficult to understand, debug, maintain, and test. They increase the risk of logic errors and make troubleshooting production issues extremely difficult."
+    recommendation: "Complexity guidelines: (1) Max 3 levels of nested conditions, (2) Limit to 5 parallel branches, (3) Split workflows >20 steps into sub-workflows, (4) Use clear naming for branches, (5) Document complex logic inline, (6) Create flow diagrams for complex processes."
+    tags: [workflows, complexity, maintainability, best-practices, code-quality]
+    created_date: "2025-11-28"
+
+  - id: IFS-BPA-005
+    code: BPA-005
+    name: "Cascading Workflow Impact Analysis"
+    category: workflow_validation
+    severity: critical
+    description: "Before deployment, assess whether a workflow may trigger other workflows (cascading effect). Document all workflow dependencies. Implement safeguards against infinite cascades and resource exhaustion."
+    rationale: "Cascading workflows can create exponential performance impact, causing system overload, database locking issues, and complete service disruption. They are difficult to debug in production."
+    recommendation: "Risk mitigation: (1) Document all workflow triggers and dependencies, (2) Implement cascade depth limits, (3) Use flags to prevent circular triggers, (4) Add circuit breaker patterns, (5) Monitor cascade chains in test environment, (6) Consider async processing for cascades."
+    tags: [workflows, cascading, performance, dependencies, critical, risk-management]
+    created_date: "2025-11-28"
+
+  - id: IFS-BPA-006
+    code: BPA-006
+    name: "Workflow JavaScript Code Quality Standards"
+    category: workflow_validation
+    severity: high
+    description: "All JavaScript tasks within workflows must adhere to code quality standards: proper error handling, input validation, secure coding practices, performance optimization, and comprehensive logging."
+    rationale: "Poor JavaScript code quality introduces bugs, security vulnerabilities, performance issues, and maintenance challenges. Workflow scripts often handle business-critical logic requiring high reliability."
+    recommendation: "Quality checklist: (1) Use try-catch blocks for error handling, (2) Validate all inputs before processing, (3) Avoid eval() and unsafe operations, (4) Use strict equality (===), (5) Log key operations for debugging, (6) Optimize loops and string operations, (7) Comment complex logic, (8) Use const/let instead of var."
+    tags: [workflows, javascript, code-quality, standards, security, best-practices]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 10. CONFIGURATION BEST PRACTICES
+  # ============================================================================
+
+  - id: IFS-CFG-001
+    code: CFG-001
+    name: "Projection Configuration - Selective Attribute Usage"
+    category: configuration_best_practices
+    severity: high
+    description: "When configuring projections, only include attributes that are actively used in the client implementation. Avoid exposing unnecessary attributes that increase payload size and expose potentially sensitive data."
+    rationale: "Exposing unnecessary attributes increases network traffic, response times, memory usage, and potential security risks. It also makes the API contract unclear and harder to maintain."
+    recommendation: "Review each projection configuration and remove unused attributes. Document the purpose of each included attribute. Regularly audit projections against actual client usage. Use projection layering to create specific views for different use cases."
+    tags: [projections, configuration, performance, security, best-practices]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-002
+    code: CFG-002
+    name: "Projection Configuration - Avoid Over-Customization"
+    category: configuration_best_practices
+    severity: high
+    description: "Minimize extensive modifications to standard IFS projections. Over-customization increases upgrade complexity, maintenance burden, and risk of compatibility issues with future IFS Cloud releases."
+    rationale: "Heavy projection customizations create technical debt, complicate version upgrades, require extensive regression testing, and may conflict with IFS Cloud platform updates."
+    recommendation: "Prefer configuration over customization. Use standard projections when possible. If customization is required, document thoroughly, use layering principles, and create custom projections for complex requirements rather than modifying standard ones."
+    tags: [projections, configuration, customization, upgrade, maintainability]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-003
+    code: CFG-003
+    name: "Custom Utility Packages - Proper Use Cases"
+    category: configuration_best_practices
+    severity: critical
+    description: "Custom Utility Packages should only be used for shared business logic and utility functions. Do not use them to bypass proper configuration methods or as a workaround for projection limitations."
+    rationale: "Misuse of Custom Utility Packages creates maintenance nightmares, bypasses proper security controls, makes debugging difficult, and can cause unpredictable behavior during upgrades."
+    recommendation: "Use Custom Utility Packages only for: (1) Reusable business logic functions, (2) Data validation utilities, (3) Formatting helpers. Never use for: (1) Direct database manipulation, (2) Bypassing security, (3) Complex business processes (use workflows instead)."
+    tags: [custom-packages, configuration, architecture, best-practices, critical]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-004
+    code: CFG-004
+    name: "Custom Views - Performance and Security Considerations"
+    category: configuration_best_practices
+    severity: high
+    description: "Custom views must be properly optimized for performance and should not expose sensitive data without appropriate security filters. All custom views must include proper WHERE clauses and security predicates."
+    rationale: "Poorly designed custom views can cause severe performance degradation, expose confidential data, create security vulnerabilities, and impact overall system stability."
+    recommendation: "Custom view checklist: (1) Include appropriate WHERE clauses, (2) Add security predicates matching business requirements, (3) Avoid complex JOINs (max 3-4 tables), (4) Create appropriate indexes, (5) Test with production data volumes, (6) Document view purpose and usage."
+    tags: [custom-views, performance, security, database, best-practices]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-005
+    code: CFG-005
+    name: "Configuration vs Customization Decision Framework"
+    category: configuration_best_practices
+    severity: high
+    description: "Follow a structured decision framework when choosing between configuration and customization. Configuration should always be the first choice. Customization should only be considered when configuration capabilities are exhausted."
+    rationale: "Proper distinction between configuration and customization reduces technical debt, simplifies upgrades, improves maintainability, and ensures better alignment with IFS Cloud platform evolution."
+    recommendation: "Decision hierarchy: (1) Use standard functionality, (2) Use configuration options (Custom Fields, Events, Lobbies), (3) Use Application Configuration Packages, (4) Use Extensions/BPA workflows, (5) Last resort: Core customization (requires strong justification and documentation)."
+    tags: [configuration, customization, decision-framework, architecture, governance]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-006
+    code: CFG-006
+    name: "Configuration Package Deployment Strategy"
+    category: configuration_best_practices
+    severity: high
+    description: "Implement a structured deployment strategy for configuration packages across environments. All configuration changes must follow DEV → TEST → UAT → PRODUCTION promotion path with proper validation at each stage."
+    rationale: "Ad-hoc configuration deployment causes production incidents, data inconsistencies, and makes troubleshooting extremely difficult. Structured deployment ensures quality and traceability."
+    recommendation: "Deployment process: (1) Develop and test in DEV environment, (2) Export configuration package with proper version, (3) Validate in TEST (functional), (4) Validate in UAT (user acceptance), (5) Deploy to PRODUCTION during approved change window, (6) Verify deployment success, (7) Document deployment and rollback procedures."
+    tags: [deployment, configuration-packages, devops, governance, change-management]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-007
+    code: CFG-007
+    name: "Configuration Change Impact Analysis"
+    category: configuration_best_practices
+    severity: critical
+    description: "Perform thorough impact analysis before implementing any configuration changes. Document all affected areas including integrations, workflows, custom code, reports, and user interfaces."
+    rationale: "Configuration changes can have far-reaching impacts across the system. Insufficient impact analysis leads to production incidents, broken integrations, and user disruption."
+    recommendation: "Impact analysis checklist: (1) Identify all dependent objects, (2) Check integration touchpoints, (3) Review workflow triggers, (4) Verify security implications, (5) Assess performance impact, (6) Document rollback plan, (7) Communicate to stakeholders, (8) Plan regression testing."
+    tags: [impact-analysis, change-management, configuration, risk-management, critical]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-008
+    code: CFG-008
+    name: "Configuration Documentation Standards"
+    category: configuration_best_practices
+    severity: high
+    description: "All configuration changes must be comprehensively documented including business justification, technical implementation details, dependencies, and maintenance instructions."
+    rationale: "Poor documentation leads to knowledge loss, difficult troubleshooting, complex upgrades, and inability to maintain the system effectively over time."
+    recommendation: "Documentation requirements: (1) Business requirement reference (ticket/case ID), (2) Configuration objects modified, (3) Technical implementation details, (4) Dependencies and relationships, (5) Testing results, (6) Rollback procedures, (7) Maintenance instructions, (8) Known limitations. Store documentation in version control."
+    tags: [documentation, configuration, knowledge-management, maintainability, standards]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-009
+    code: CFG-009
+    name: "Configuration Layering and Modularity"
+    category: configuration_best_practices
+    severity: medium
+    description: "Structure configurations using layering principles to separate concerns and improve maintainability. Group related configurations logically and avoid mixing unrelated configuration elements in the same package."
+    rationale: "Proper layering and modularity improves maintainability, enables selective deployment, reduces merge conflicts, and makes the configuration easier to understand and modify."
+    recommendation: "Layering principles: (1) Separate core vs. extension configurations, (2) Group by business domain (Sales, Finance, Manufacturing), (3) Separate infrastructure from business logic, (4) Use logical configuration package names, (5) Maintain configuration dependency map, (6) Avoid circular dependencies."
+    tags: [configuration, architecture, modularity, layering, organization]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-010
+    code: CFG-010
+    name: "Avoiding Configuration Anti-Patterns"
+    category: configuration_best_practices
+    severity: high
+    description: "Avoid common configuration anti-patterns that lead to maintenance issues and system instability. Recognize and remediate problematic patterns early in development."
+    rationale: "Configuration anti-patterns create technical debt, cause production issues, make systems difficult to upgrade, and lead to poor performance and maintainability."
+    recommendation: "Common anti-patterns to avoid: (1) God Object Configurations (too many unrelated elements), (2) Copy-Paste Configuration (duplication instead of reuse), (3) Hardcoded Values (use parameters), (4) Over-Engineering (unnecessary complexity), (5) Tight Coupling (excessive dependencies), (6) Magic Numbers (undocumented values), (7) Configuration Sprawl (too many small packages)."
+    tags: [configuration, anti-patterns, code-quality, architecture, best-practices]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-011
+    code: CFG-011
+    name: "Custom Event Configuration Best Practices"
+    category: configuration_best_practices
+    severity: high
+    description: "Custom events must be designed with clear triggers, minimal complexity, and proper error handling. Avoid creating complex business logic directly in custom events - delegate to workflows or utility packages."
+    rationale: "Complex custom events are difficult to debug, can cause performance issues, may trigger cascading failures, and are hard to maintain and test."
+    recommendation: "Custom event guidelines: (1) Keep event logic simple and focused, (2) Use descriptive event names, (3) Implement proper error handling, (4) Log key execution points, (5) Avoid nested event triggers, (6) Document trigger conditions, (7) Test edge cases thoroughly, (8) Monitor event execution performance."
+    tags: [custom-events, configuration, performance, best-practices, error-handling]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-012
+    code: CFG-012
+    name: "Configuration Testing and Validation"
+    category: configuration_best_practices
+    severity: critical
+    description: "All configuration changes must undergo comprehensive testing including functional testing, integration testing, performance testing, and security validation before production deployment."
+    rationale: "Insufficient testing leads to production incidents, data corruption, security vulnerabilities, and business disruption. Configuration errors can be as severe as code bugs."
+    recommendation: "Testing requirements: (1) Unit test individual configurations, (2) Integration test with dependent systems, (3) Performance test under realistic load, (4) Security test for vulnerabilities, (5) User acceptance testing, (6) Regression testing of existing functionality, (7) Edge case and negative testing, (8) Document test results and coverage."
+    tags: [testing, configuration, quality-assurance, validation, critical]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-013
+    code: CFG-013
+    name: "Configuration Version Control and Change Tracking"
+    category: configuration_best_practices
+    severity: high
+    description: "Maintain strict version control for all configuration packages. Track all changes with proper versioning, change logs, and audit trails. Never deploy unversioned configurations."
+    rationale: "Lack of version control makes rollback impossible, creates confusion about what's deployed where, prevents audit compliance, and makes troubleshooting extremely difficult."
+    recommendation: "Version control practices: (1) Use semantic versioning (MAJOR.MINOR.PATCH), (2) Maintain detailed change logs, (3) Tag releases in version control, (4) Document what changed in each version, (5) Keep configuration backup before changes, (6) Track configuration drift across environments, (7) Automate version validation."
+    tags: [version-control, configuration, change-management, audit, governance]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-014
+    code: CFG-014
+    name: "Environment-Specific Configuration Management"
+    category: configuration_best_practices
+    severity: high
+    description: "Properly manage environment-specific configuration values (URLs, credentials, environment names) using configuration parameters rather than hardcoding values. Never include production credentials in non-production configurations."
+    rationale: "Hardcoded environment-specific values prevent configuration portability, create security risks, require manual editing during deployment, and increase deployment errors."
+    recommendation: "Environment management: (1) Use configuration parameters for environment-specific values, (2) Externalize credentials and endpoints, (3) Maintain environment configuration matrix, (4) Use environment variables where appropriate, (5) Never commit credentials to version control, (6) Automate environment-specific value injection, (7) Document environment differences."
+    tags: [configuration, environments, security, deployment, parameters]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"
+
+  - id: IFS-CFG-015
+    code: CFG-015
+    name: "Configuration Upgrade and Migration Strategy"
+    category: configuration_best_practices
+    severity: critical
+    description: "Plan and document configuration upgrade strategy for IFS Cloud version updates. Test all custom configurations against new versions before production upgrade. Maintain configuration compatibility matrix."
+    rationale: "IFS Cloud updates can break custom configurations. Without proper upgrade planning, organizations face extended downtime, broken functionality, and costly rework."
+    recommendation: "Upgrade preparation: (1) Review IFS release notes for configuration impacts, (2) Test configurations in upgrade sandbox, (3) Identify deprecated features, (4) Update incompatible configurations, (5) Create rollback plan, (6) Document configuration changes needed, (7) Train team on new capabilities, (8) Schedule upgrade during low-usage period."
+    tags: [upgrades, configuration, migration, version-compatibility, critical, change-management]
+    created_date: "2025-12-01"
+    source: "ConfigurationBestPractices.pdf"

@@ -1,13 +1,13 @@
 # Enhanced Rule Checker Implementation - Summary
 
 ## Objective
-Implement accurate, type-specific XML rule checking for IFS Cloud configuration files to validate against comprehensive standards defined in `ifs_rules_25r2.yaml`.
+Implement accurate, type-specific XML rule checking for IFS Cloud configuration files to validate against comprehensive standards defined in `ifs_config_rules.yaml`.
 
 ## Solution Implemented
 
 ### Architecture Decision
 ✅ **Maintained Single YAML Rules File + Enhanced Python Validation**
-- All 47 rules remain centralized in `knowledge_base/rules/ifs_rules_25r2.yaml`
+- All 47 rules remain centralized in `knowledge_base/rules/ifs_config_rules.yaml`
 - Comprehensive Python validation logic in `dynamic_rule_checker.py`
 - Type-aware rule application via `config_type_detector.py`
 

@@ -757,7 +757,7 @@ def internal_error(e):
 # RULES MANAGEMENT API
 # ============================================================================
 
-RULES_FILE = 'knowledge_base/rules/ifs_rules_25r2.yaml'
+RULES_FILE = 'knowledge_base/rules/ifs_config_rules.yaml'
 
 def load_rules_from_yaml():
     """Load rules from YAML file"""
@@ -821,6 +821,16 @@ def get_rules():
         # Format categories for dropdown
         category_list = []
         category_map = {
+            'configuration_packages': 'Application Configuration Packages (ACP)',
+            'custom_attributes': 'Custom Attributes/Fields',
+            'custom_events': 'Custom Events',
+            'data_migration': 'Data Migration',
+            'lobby': 'Lobby Elements',
+            'quick_reports': 'Quick Reports',
+            'workflows': 'Workflows',
+            'workflow_validation': 'Workflow (BPA) Validation',
+            'performance': 'Performance Bottleneck Detection',
+            'configuration_best_practices': 'Configuration Best Practices',
             'naming_conventions': 'Naming Conventions',
             'structure_requirements': 'Structure Requirements',
             'deprecated_features': 'Deprecated Features',
@@ -828,12 +838,30 @@ def get_rules():
             'security_standards': 'Security Standards',
             'best_practices': 'Best Practices',
             'layering_principles': 'Layering Principles',
-            'sql_quality': 'SQL Quality Standards',
-            'performance': 'Performance Optimization',
-            'workflows': 'Workflow Best Practices'
+            'sql_quality': 'SQL Quality Standards'
         }
         
-        for cat in sorted(category_names):
+        # Define category order as in YAML file
+        category_order = [
+            'configuration_packages',
+            'custom_attributes',
+            'custom_events',
+            'data_migration',
+            'lobby',
+            'quick_reports',
+            'workflows',
+            'workflow_validation',
+            'performance',
+            'configuration_best_practices'
+        ]
+        
+        # Sort categories: first by defined order, then alphabetically for any others
+        sorted_categories = sorted(category_names, key=lambda x: (
+            category_order.index(x) if x in category_order else len(category_order),
+            x
+        ))
+        
+        for cat in sorted_categories:
             category_list.append({
                 'id': cat,
                 'name': category_map.get(cat, cat.replace('_', ' ').title())

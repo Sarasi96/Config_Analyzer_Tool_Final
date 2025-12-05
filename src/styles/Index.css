@@ -459,3 +459,76 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Large screen optimizations */
+@media (min-width: 1400px) {
+  .header {
+    margin-bottom: 50px;
+  }
+
+  .header-content {
+    gap: 30px;
+  }
+
+  .header-content h1 {
+    font-size: 3.5em;
+  }
+
+  .header-content p {
+    font-size: 1.3em;
+    max-width: 700px;
+  }
+
+  .upload-section {
+    padding: 60px;
+  }
+
+  .upload-area {
+    padding: 80px 60px;
+  }
+
+  .features-section {
+    margin-top: 50px;
+  }
+
+  .features-grid {
+    gap: 20px;
+  }
+
+  .feature-item {
+    padding: 20px;
+  }
+
+  .main-content {
+    gap: 40px;
+  }
+
+  .analysis-success {
+    padding: 50px;
+    max-width: 700px;
+  }
+}
+
+/* Extra-large screen optimizations */
+@media (min-width: 1920px) {
+  .header-content h1 {
+    font-size: 4em;
+  }
+
+  .header-content p {
+    font-size: 1.4em;
+    max-width: 800px;
+  }
+
+  .upload-section {
+    padding: 80px;
+  }
+
+  .upload-area {
+    padding: 100px 80px;
+  }
+
+  .features-grid {
+    gap: 25px;
+  }
+}

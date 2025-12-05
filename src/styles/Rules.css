@@ -4,6 +4,85 @@
   padding: 20px;
 }
 
+/* Large screen optimizations */
+@media (min-width: 1400px) {
+  .rules-container {
+    max-width: 1600px;
+    padding: 30px;
+  }
+
+  .rules-header {
+    padding: 40px;
+    margin-bottom: 40px;
+  }
+
+  .rules-header h1 {
+    font-size: 2.3em;
+  }
+
+  .stats-grid {
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    padding: 30px;
+  }
+
+  .topic-section {
+    padding: 30px;
+  }
+
+  .rules-grid {
+    gap: 20px;
+  }
+
+  .rule-card {
+    padding: 25px;
+  }
+
+  .modal-content {
+    max-width: 1000px;
+    padding: 40px;
+  }
+
+  .rules-controls {
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+}
+
+/* Extra-large screen optimizations */
+@media (min-width: 1920px) {
+  .rules-container {
+    padding: 40px;
+  }
+
+  .rules-header {
+    padding: 50px;
+  }
+
+  .stats-grid {
+    gap: 25px;
+  }
+
+  .stat-card {
+    padding: 35px;
+  }
+
+  .topic-section {
+    padding: 40px;
+  }
+
+  .rules-grid {
+    gap: 25px;
+  }
+
+  .rule-card {
+    padding: 30px;
+  }
+}
+
 .rules-header {
   background: var(--bg-secondary);
   color: var(--text-primary);

@@ -37,7 +37,7 @@ Think of it as:
 ### Three Powerful Components:
 
 ### 1. **Rule Engine (YAML)** 📋
-- **File:** `knowledge_base/rules/ifs_rules_25r2.yaml`
+- **File:** `knowledge_base/rules/ifs_config_rules.yaml`
 - **Purpose:** Structured storage of all IFS rules
 - **Contains:** 
   - 75+ rules covering all aspects of IFS configurations
@@ -106,7 +106,7 @@ Think of it as:
 
 3. **Rule Loading:**
    ```python
-   # From ifs_rules_25r2.yaml
+   # From ifs_config_rules.yaml
    rule = {
      "id": "IFS-WF-001",
      "name": "Workflow Process Key - bpa Prefix Standard",
@@ -141,7 +141,7 @@ Think of it as:
 ```
 knowledge_base/
 ├── rules/                          # THE SOURCE OF TRUTH
-│   ├── ifs_rules_25r2.yaml        # 75+ IFS rules (Main database)
+│   ├── ifs_config_rules.yaml        # 75+ IFS rules (Main database)
 │   └── rule_mappings.yaml         # Maps config types to rules
 │
 ├── embeddings/                     # AI Search Index (Generated)
@@ -423,7 +423,7 @@ summary = {
 **1. Edit the YAML file:**
 
 ```yaml
-# knowledge_base/rules/ifs_rules_25r2.yaml
+# knowledge_base/rules/ifs_config_rules.yaml
 
 - id: IFS-NEW-001
   code: NEW-001
@@ -658,7 +658,7 @@ critical = kb.get_must_fix_rules()
 
 ```
 📁 knowledge_base/
-  📄 rules/ifs_rules_25r2.yaml       ← All rules (Source of Truth)
+  📄 rules/ifs_config_rules.yaml       ← All rules (Source of Truth)
   📄 rules/rule_mappings.yaml        ← Config type → Rules mapping
   📄 knowledge_manager.py             ← Core engine
   📄 kb_query.py                      ← Query interface

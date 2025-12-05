@@ -90,7 +90,7 @@ Enhanced the `dynamic_rule_checker.py` module to implement **accurate, type-spec
 ## 🏗️ Architecture
 
 ```
-Single YAML Rules File (ifs_rules_25r2.yaml)
+Single YAML Rules File (ifs_config_rules.yaml)
     ↓
 Enhanced Python Validation (dynamic_rule_checker.py)
     ↓
@@ -257,7 +257,7 @@ No configuration changes needed! 🎉
 
 Want to add a new rule?
 
-1. Add to `ifs_rules_25r2.yaml`
+1. Add to `ifs_config_rules.yaml`
 2. Add validation logic to appropriate checker function
 3. Done! ✨
 

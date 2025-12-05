@@ -47,7 +47,7 @@ Your Knowledge Base is a **3-in-1 intelligent system** that:
 ```
 knowledge_base/
 ├── rules/                          ← THE IMPORTANT STUFF
-│   ├── ifs_rules_25r2.yaml        ← 75+ rules (Edit this!)
+│   ├── ifs_config_rules.yaml        ← 75+ rules (Edit this!)
 │   └── rule_mappings.yaml         ← Type→Rules mapping (Edit this!)
 │
 ├── embeddings/                     ← Auto-generated (Don't touch)
@@ -62,7 +62,7 @@ knowledge_base/
 
 ### What You Should Edit:
 
-✅ **`ifs_rules_25r2.yaml`** - Add/modify rules  
+✅ **`ifs_config_rules.yaml`** - Add/modify rules  
 ✅ **`rule_mappings.yaml`** - Map rules to config types
 
 ### What You Should Never Edit:
@@ -76,7 +76,7 @@ knowledge_base/
 
 ## Key Components
 
-### 1. Rules Database (`ifs_rules_25r2.yaml`)
+### 1. Rules Database (`ifs_config_rules.yaml`)
 
 **Contains:** All IFS Cloud configuration standards and best practices
 
@@ -162,7 +162,7 @@ enriched = kb.enrich_issue(issue_dict)
 
 ## How to Add a New Rule
 
-### Step 1: Edit `ifs_rules_25r2.yaml`
+### Step 1: Edit `ifs_config_rules.yaml`
 
 Add your rule at the appropriate section:
 
@@ -356,7 +356,7 @@ Total: 11 categories, 75+ rules
 **Solution:** The system will automatically fall back to keyword search. Everything still works!
 
 ### Issue: "Rule not found"
-**Solution:** Check the rule ID spelling in `ifs_rules_25r2.yaml`
+**Solution:** Check the rule ID spelling in `ifs_config_rules.yaml`
 
 ### Issue: "Type not detected"
 **Solution:** Check `config_type_detector.py` and add the new type pattern
@@ -432,7 +432,7 @@ stats = manager.get_statistics()             # Get stats
 🚀 **Flexible** - Works with or without AI  
 
 ### Remember:
-📝 Edit: `ifs_rules_25r2.yaml` and `rule_mappings.yaml`  
+📝 Edit: `ifs_config_rules.yaml` and `rule_mappings.yaml`  
 🚫 Don't edit: Auto-generated files and core modules  
 🔄 After changes: Reindex and regenerate docs  
 ✅ Test: With sample XML files  

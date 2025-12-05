@@ -7,7 +7,7 @@ The tool was detecting configuration types correctly, but **wasn't actually chec
 ### What Was Wrong:
 
 1. **Hard-coded checks only**: The `check_standards()` function had only hardcoded basic XML checks
-2. **YAML rules not loaded**: Rules from `ifs_rules_25r2.yaml` were loaded but never actually checked
+2. **YAML rules not loaded**: Rules from `ifs_config_rules.yaml` were loaded but never actually checked
 3. **No type-specific logic**: No mechanism to check rules based on detected configuration type
 
 ### Code Issue:

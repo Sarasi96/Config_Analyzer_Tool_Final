@@ -86,8 +86,32 @@ const Rules = () => {
     }, {});
   };
 
+  // Define the order of categories as they appear in the YAML file
+  const categoryOrder = [
+    'configuration_packages',      // 01. ACP
+    'custom_attributes',           // 02. Custom Attributes/Fields
+    'custom_events',               // 03. Custom Events
+    'data_migration',              // 04. Data Migration
+    'lobby',                       // 05. Lobby
+    'quick_reports',               // 06. Quick Reports
+    'workflows',                   // 07. Workflows
+    'workflow_validation',         // 08. Workflow (BPA) Validation
+    'performance',                 // 09. Performance Bottleneck Detection
+    'configuration_best_practices' // 10. Configuration Best Practices
+  ];
+
   const formatCategoryName = (category) => {
     const categoryMap = {
+      'configuration_packages': 'Application Configuration Packages (ACP)',
+      'custom_attributes': 'Custom Attributes/Fields',
+      'custom_events': 'Custom Events',
+      'data_migration': 'Data Migration',
+      'lobby': 'Lobby Elements',
+      'quick_reports': 'Quick Reports',
+      'workflows': 'Workflows',
+      'workflow_validation': 'Workflow (BPA) Validation',
+      'performance': 'Performance Bottleneck Detection',
+      'configuration_best_practices': 'Configuration Best Practices',
       'naming_conventions': 'Naming Conventions',
       'structure_requirements': 'Structure Requirements',
       'deprecated_features': 'Deprecated Features',
@@ -95,11 +119,32 @@ const Rules = () => {
       'security_standards': 'Security Standards',
       'best_practices': 'Best Practices',
       'layering_principles': 'Layering Principles',
-      'sql_quality': 'SQL Quality Standards',
-      'performance': 'Performance Optimization',
-      'workflows': 'Workflow Best Practices'
+      'sql_quality': 'SQL Quality Standards'
     };
     return categoryMap[category] || category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const sortCategoriesByOrder = (categories) => {
+    // Create a copy to avoid mutating the original array
+    return [...categories].sort((a, b) => {
+      const indexA = categoryOrder.indexOf(a);
+      const indexB = categoryOrder.indexOf(b);
+      
+      // If both are in the order list, sort by their position
+      if (indexA !== -1 && indexB !== -1) {
+        return indexA - indexB;
+      }
+      // If only A is in the list, A comes first
+      if (indexA !== -1) {
+        return -1;
+      }
+      // If only B is in the list, B comes first
+      if (indexB !== -1) {
+        return 1;
+      }
+      // If neither is in the list, sort alphabetically
+      return a.localeCompare(b);
+    });
   };
 
   const toggleSection = (category) => {
@@ -311,7 +356,7 @@ const Rules = () => {
         {/* Rules by Topics */}
         {!loading && (
           <div className="topics-container">
-            {Object.keys(rulesByCategory).sort().map(category => (
+            {sortCategoriesByOrder(Object.keys(rulesByCategory)).map(category => (
               <div 
                 key={category} 
                 className={`topic-section ${collapsedSections[category] ? 'collapsed' : ''}`}

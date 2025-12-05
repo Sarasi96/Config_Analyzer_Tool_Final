@@ -283,7 +283,9 @@ Recommendations:
 Config_Analyzer/
 ├── app.py                          # Flask application
 ├── ifs_xml_analyzer.py             # Main analyzer logic
-├── ifs_config_standards.py         # Rule definitions
+├── knowledge_base/
+│   └── rules/
+│       └── ifs_config_rules.yaml   # Rule definitions (YAML)
 ├── report_generator.py             # HTML report generation
 ├── requirements.txt                # Python dependencies
 ├── uploads/                        # Temporary upload directory

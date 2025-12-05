@@ -4,6 +4,80 @@
   padding: 20px;
 }
 
+/* Large screen optimizations */
+@media (min-width: 1400px) {
+  .admin-container {
+    max-width: 1600px;
+    padding: 30px;
+  }
+
+  .admin-header {
+    padding: 40px;
+    margin-bottom: 40px;
+  }
+
+  .admin-header h1 {
+    font-size: 2.3em;
+  }
+
+  .stats-grid {
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    padding: 30px;
+  }
+
+  .admin-section {
+    padding: 40px;
+    margin-bottom: 40px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 18px;
+  }
+
+  .modal-content {
+    max-width: 600px;
+    padding: 40px;
+  }
+
+  .section-controls {
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+}
+
+/* Extra-large screen optimizations */
+@media (min-width: 1920px) {
+  .admin-container {
+    padding: 40px;
+  }
+
+  .admin-header {
+    padding: 50px;
+  }
+
+  .stats-grid {
+    gap: 30px;
+  }
+
+  .stat-card {
+    padding: 35px;
+  }
+
+  .admin-section {
+    padding: 50px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 20px;
+  }
+}
+
 .admin-header {
   background: var(--card-bg);
   border-radius: 12px;

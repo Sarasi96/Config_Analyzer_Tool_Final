@@ -7,7 +7,7 @@ The IFS Configuration Analyzer now includes comprehensive XML-specific rule chec
 ## Implementation Summary
 
 ### Architecture
-- **Single YAML Rules File**: All rules defined in `knowledge_base/rules/ifs_rules_25r2.yaml`
+- **Single YAML Rules File**: All rules defined in `knowledge_base/rules/ifs_config_rules.yaml`
 - **Python Validation Logic**: Comprehensive XML parsing and validation in `dynamic_rule_checker.py`
 - **Type Detection**: Automatic configuration type detection via `config_type_detector.py`
 - **Rule Applicability Mapping**: Smart mapping of rules to configuration types

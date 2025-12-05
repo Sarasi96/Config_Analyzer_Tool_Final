@@ -43,7 +43,7 @@ The **Knowledge Base** is the intelligent "brain" of the IFS Configuration Analy
 
 #### **1.1 Intelligent Rule Storage**
 
-**Location:** `knowledge_base/rules/ifs_rules_25r2.yaml`
+**Location:** `knowledge_base/rules/ifs_config_rules.yaml`
 
 **Contains:**
 - **75+ IFS Configuration Rules**

@@ -226,7 +226,7 @@ The counter increments **every time** a configuration file is successfully analy
 │     → Breaks down: Admins vs Regular Users              │
 │                                                          │
 │  📚 Stat 2: Validation Rules                             │
-│     → Counts rules in ifs_rules_25r2.yaml               │
+│     → Counts rules in ifs_config_rules.yaml               │
 │     → Highlights critical rules                         │
 │                                                          │
 │  🕐 Stat 3: Active Sessions                              │

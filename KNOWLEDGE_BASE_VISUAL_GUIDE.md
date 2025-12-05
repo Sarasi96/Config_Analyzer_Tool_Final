@@ -40,7 +40,7 @@
                               │
                               ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│ STEP 3: LOAD RULE DETAILS (ifs_rules_25r2.yaml + ChromaDB)     │
+│ STEP 3: LOAD RULE DETAILS (ifs_config_rules.yaml + ChromaDB)     │
 │                                                                  │
 │  For each applicable rule, load from Knowledge Base:            │
 │                                                                  │
@@ -53,7 +53,7 @@
 │  │ Recommendation: Rename to bpaXxxYyy format...         │    │
 │  └────────────────────────────────────────────────────────┘    │
 │                                                                  │
-│  Source: knowledge_base/rules/ifs_rules_25r2.yaml              │
+│  Source: knowledge_base/rules/ifs_config_rules.yaml              │
 └──────────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -176,7 +176,7 @@
 ## 📚 Rule Storage Structure
 
 ```
-YAML File: ifs_rules_25r2.yaml
+YAML File: ifs_config_rules.yaml
 ├── Version: 2.1
 ├── Last Updated: 2025-12-01
 └── Rules (75+ total)
@@ -448,7 +448,7 @@ Use: When ChromaDB unavailable
 ╠══════════════════════════════════════════════════════════════╣
 ║                                                              ║
 ║ 📁 Files:                                                    ║
-║   • ifs_rules_25r2.yaml       → All rules (75+)            ║
+║   • ifs_config_rules.yaml       → All rules (75+)            ║
 ║   • rule_mappings.yaml        → Config type → Rules        ║
 ║   • knowledge_manager.py      → Core engine                ║
 ║   • kb_query.py               → Query interface            ║

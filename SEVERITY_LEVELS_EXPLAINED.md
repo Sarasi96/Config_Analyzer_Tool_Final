@@ -166,7 +166,7 @@ ISSUES:  HIGH: 6   MEDIUM: 0   LOW: 1   INFO: 5
 Each issue's severity comes from the **IFS rules** in the knowledge base:
 
 ```yaml
-# Example rule from ifs_rules_25r2.yaml
+# Example rule from ifs_config_rules.yaml
 - id: IFS-WF-001
   name: "Workflow Process Key - bpa Prefix Standard"
   severity: high  # ← Defined here

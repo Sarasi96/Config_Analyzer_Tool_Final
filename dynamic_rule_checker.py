@@ -9,7 +9,7 @@ import re
 import xml.etree.ElementTree as ET
 
 
-def load_rules_from_yaml(rules_file='knowledge_base/rules/ifs_rules_25r2.yaml'):
+def load_rules_from_yaml(rules_file='knowledge_base/rules/ifs_config_rules.yaml'):
     """Load all rules from YAML file"""
     try:
         with open(rules_file, 'r', encoding='utf-8') as f:
@@ -49,22 +49,32 @@ def check_c_prefix(name, allow_exception=False):
     return name.startswith('C_') or (allow_exception and name.startswith('c_'))
 
 
-def check_workflow_rules(xml_tree, content, rules_checked, issues):
+def check_workflow_rules(xml_tree, content, rules_checked, issues, check_bpa_rules=True):
     """Check workflow-specific rules - Enhanced implementation
     
-    This function validates workflow configurations against all workflow validation rules:
-    - IFS-WF-*: Workflow naming and structure rules
-    - IFS-BPA-*: Workflow validation rules (BPA best practices)
+    This function validates workflow configurations against workflow validation rules:
+    - IFS-WF-*: Workflow naming and structure rules (always checked)
+    - IFS-BPA-*: Workflow validation rules (BPA best practices) - only for CUSTOM_OBJECT workflows
     
-    When a workflow configuration is detected, ALL workflow validation rules are checked.
+    Args:
+        xml_tree: Parsed XML tree
+        content: Raw XML content
+        rules_checked: List to append checked rules
+        issues: List to append issues found
+        check_bpa_rules: If True, also check BPA validation rules (IFS-BPA-*). 
+                        Should be False for APPLICATION_CONFIGURATION files.
     """
     
     # Load all rules
     all_rules = load_rules_from_yaml()
     
-    # Filter workflow rules (IFS-WF-* and IFS-BPA-*)
-    # Ensure we get ALL workflow validation rules
-    workflow_rules = [r for r in all_rules if r['id'].startswith('IFS-WF-') or r['id'].startswith('IFS-BPA-')]
+    # Filter workflow rules
+    # Always include IFS-WF-* (naming rules)
+    # Conditionally include IFS-BPA-* (validation rules) based on check_bpa_rules
+    if check_bpa_rules:
+        workflow_rules = [r for r in all_rules if r['id'].startswith('IFS-WF-') or r['id'].startswith('IFS-BPA-')]
+    else:
+        workflow_rules = [r for r in all_rules if r['id'].startswith('IFS-WF-')]
     
     # Extract key workflow elements from various possible locations
     process_key = find_element_text(xml_tree, 'PROCESS_KEY')
@@ -1394,10 +1404,13 @@ def check_rules_by_type(primary_type, sub_types, xml_tree, content, applicable_r
         check_acp_rules(xml_tree, content, rules_checked, issues)
     
     # Check workflow rules if WORKFLOW is in sub_types
-    # This ensures ALL workflow validation rules (IFS-WF-* and IFS-BPA-*) are checked
+    # BPA validation rules (IFS-BPA-*) should ONLY be checked for CUSTOM_OBJECT with TYPE='WORKFLOW'
+    # NOT for APPLICATION_CONFIGURATION files, even if they contain workflow items
     workflow_detected = False
     if 'WORKFLOW' in sub_types or 'BUSINESS_PROCESS_AUTOMATION' in sub_types:
-        check_workflow_rules(xml_tree, content, rules_checked, issues)
+        # Only check BPA validation rules for CUSTOM_OBJECT workflows, not ACP files
+        check_bpa = (primary_type == 'CUSTOM_OBJECT' or primary_type == 'WORKFLOW_CONFIG')
+        check_workflow_rules(xml_tree, content, rules_checked, issues, check_bpa_rules=check_bpa)
         workflow_detected = True
     
     # Also check for workflow indicators in content even if not explicitly detected
@@ -1412,7 +1425,9 @@ def check_rules_by_type(primary_type, sub_types, xml_tree, content, applicable_r
             'camunda' in content.lower()
         )
         if has_workflow_structure:
-            check_workflow_rules(xml_tree, content, rules_checked, issues)
+            # Only check BPA validation rules for CUSTOM_OBJECT workflows, not ACP files
+            check_bpa = (primary_type == 'CUSTOM_OBJECT' or primary_type == 'WORKFLOW_CONFIG')
+            check_workflow_rules(xml_tree, content, rules_checked, issues, check_bpa_rules=check_bpa)
     
     # Check Aurena rules if AURENA_PAGE_GROUP is in sub_types
     if 'AURENA_PAGE_GROUP' in sub_types or 'PAGE_CONFIGURATION' in sub_types:

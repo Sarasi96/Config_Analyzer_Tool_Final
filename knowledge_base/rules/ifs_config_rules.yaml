@@ -105,55 +105,7 @@ rules:
     created_date: "2025-11-28"
 
   # ============================================================================
-  # 04. WORKFLOWS (BPA)
-  # ============================================================================
-
-  - id: IFS-WF-001
-    code: WF-001
-    name: "Workflow Process Key - bpa Prefix Standard"
-    category: workflows
-    severity: high
-    description: "All workflow Process Keys must use the 'bpa' prefix (e.g., bpaCustomerOrderApproval, bpaInvoiceProcessing) unless the customer has specifically requested an alternative prefix."
-    rationale: "Standardized 'bpa' prefix identifies Business Process Automation workflows consistently, distinguishes them from other system processes, and maintains organizational naming conventions."
-    recommendation: "Use 'bpa' as the prefix for all Process Keys. Follow with a descriptive camelCase name. Examples: bpaCustomerOrderApproval, bpaInventoryReplenishment, bpaInvoiceApproval."
-    tags: [workflows, bpa, naming, prefix, standards]
-    created_date: "2025-11-28"
-
-  - id: IFS-WF-002
-    code: WF-002
-    name: "Process Key CamelCase Convention"
-    category: workflows
-    severity: high
-    description: "Process Keys must strictly follow camelCase notation (e.g., bpaCustomerOrderApproval). Do not use underscores, hyphens, or other separators. First word after prefix should start lowercase, subsequent words capitalized."
-    rationale: "Consistent camelCase notation improves readability, aligns with JavaScript conventions, follows IFS best practices, and ensures compatibility with API integrations."
-    recommendation: "Format: bpaFirstWordSecondWordThirdWord. Correct: bpaCustomerOrderApproval. Incorrect: bpa_customer_order_approval, bpa-customer-order-approval, BpaCustomerOrderApproval."
-    tags: [workflows, naming, convention, camelcase, standards]
-    created_date: "2025-11-28"
-
-  - id: IFS-WF-003
-    code: WF-003
-    name: "Descriptive Process Key Names"
-    category: workflows
-    severity: medium
-    description: "Process Keys must use meaningful, business-relevant names that clearly describe the workflow's purpose and function. Avoid abbreviations unless they are well-established business terms."
-    rationale: "Descriptive names make workflows self-documenting, reduce the need for external documentation, improve team communication, and simplify workflow identification during debugging."
-    recommendation: "Use full words that describe the business process. Include the main entity and action. Examples: bpaInvoiceApprovalProcess, bpaCustomerCreditCheck, bpaPurchaseOrderGeneration."
-    tags: [workflows, naming, clarity, best-practices]
-    created_date: "2025-11-28"
-
-  - id: IFS-WF-004
-    code: WF-004
-    name: "Process Key Matches Deployment Name"
-    category: workflows
-    severity: medium
-    description: "The Deployment Name field must be set to match the Process Key exactly. This one-to-one correspondence is mandatory for all workflow deployments to avoid debugging confusion."
-    rationale: "Matching names eliminate confusion during troubleshooting, simplify log analysis, make deployment tracking straightforward, and reduce errors in production incident resolution."
-    recommendation: "When creating or updating a workflow, set the Deployment Name field to exactly match the Process Key. Example: Process Key = bpaOrderApproval, Deployment Name = bpaOrderApproval."
-    tags: [workflows, deployment, debugging, standards, consistency]
-    created_date: "2025-11-28"
-
-  # ============================================================================
-  # 05. DATA MIGRATION
+  # 04. DATA MIGRATION
   # ============================================================================
 
   - id: IFS-MIG-001
@@ -201,33 +153,7 @@ rules:
     created_date: "2025-11-28"
 
   # ============================================================================
-  # 06. QUICK REPORTS
-  # ============================================================================
-
-  - id: IFS-REP-001
-    code: REP-001
-    name: "Quick Report Title Standards"
-    category: quick_reports
-    severity: medium
-    description: "Quick Report titles must be descriptive, accurate, and clearly indicate the report's purpose and content. Titles should follow a consistent format: [Entity] - [Purpose] (e.g., 'Customer Orders - Pending Approval')."
-    rationale: "Clear, consistent titles help users quickly identify and locate reports, improve user experience, reduce training time, and maintain organizational report standards."
-    recommendation: "Use format: '[Primary Entity] - [Report Purpose]'. Be specific and descriptive. Examples: 'Sales Orders - Overdue Shipments', 'Inventory - Low Stock Alert', 'Customers - Credit Limit Exceeded'."
-    tags: [reports, naming, clarity, user-experience]
-    created_date: "2025-11-28"
-
-  - id: IFS-REP-002
-    code: REP-002
-    name: "Quick Report Change History Documentation"
-    category: quick_reports
-    severity: medium
-    description: "The comment section must be used as a change history log. Document all modifications with: date, modifier, change description, and reason. Maintain chronological order with most recent changes at the top."
-    rationale: "Comment history tracks report evolution, supports troubleshooting when results change, enables rollback of problematic changes, and provides audit trail for compliance."
-    recommendation: "Format: '[YYYY-MM-DD] [Initials]: [Change description]'. Example: '2025-11-28 JS: Added customer category filter. Modified date range to last 90 days. Requested by Sales Manager - Ticket CASE-12345'."
-    tags: [reports, documentation, history, change-management]
-    created_date: "2025-11-28"
-
-  # ============================================================================
-  # 07. LOBBY ELEMENTS
+  # 05. LOBBY ELEMENTS
   # ============================================================================
 
   - id: IFS-LOB-001
@@ -286,44 +212,81 @@ rules:
     created_date: "2025-11-28"
 
   # ============================================================================
-  # 08. PERFORMANCE BOTTLENECK DETECTION
+  # 06. QUICK REPORTS
   # ============================================================================
 
-  - id: IFS-PERF-001
-    code: PERF-001
-    name: "Custom Event Online SQL Performance Validation"
-    category: performance
-    severity: critical
-    description: "All custom event actions of type 'Online SQL' must undergo thorough performance validation before deployment. Online SQL executes synchronously and can block user operations if slow."
-    rationale: "Inefficient SQL in custom events executes during user transactions, causing delays, timeout errors, and poor user experience. Performance issues multiply across all users triggering the event."
-    recommendation: "Validation checklist: (1) Test query execution time (<500ms target), (2) Verify proper indexes exist, (3) Review execution plan, (4) Test under load conditions, (5) Consider if async processing is more appropriate, (6) Document expected execution time."
-    tags: [performance, custom-events, sql, validation, critical]
+  - id: IFS-REP-001
+    code: REP-001
+    name: "Quick Report Title Standards"
+    category: quick_reports
+    severity: medium
+    description: "Quick Report titles must be descriptive, accurate, and clearly indicate the report's purpose and content. Titles should follow a consistent format: [Entity] - [Purpose] (e.g., 'Customer Orders - Pending Approval')."
+    rationale: "Clear, consistent titles help users quickly identify and locate reports, improve user experience, reduce training time, and maintain organizational report standards."
+    recommendation: "Use format: '[Primary Entity] - [Report Purpose]'. Be specific and descriptive. Examples: 'Sales Orders - Overdue Shipments', 'Inventory - Low Stock Alert', 'Customers - Credit Limit Exceeded'."
+    tags: [reports, naming, clarity, user-experience]
     created_date: "2025-11-28"
 
-  - id: IFS-PERF-002
-    code: PERF-002
-    name: "Quick Report SQL Performance Validation"
-    category: performance
-    severity: critical
-    description: "Quick Reports containing SQL SELECT statements must be validated for performance bottlenecks. Reports should execute within acceptable timeframes (target: <5 seconds for standard reports)."
-    rationale: "Slow-running reports frustrate users, consume database resources, and can impact overall system performance, especially when multiple users run reports simultaneously."
-    recommendation: "Optimization strategies: (1) Add appropriate indexes for WHERE/JOIN clauses, (2) Limit result sets with WHERE conditions, (3) Avoid SELECT *, specify needed columns, (4) Minimize complex JOINs, (5) Consider materialized views for complex aggregations, (6) Test with production-sized datasets."
-    tags: [performance, reports, sql, validation, optimization]
-    created_date: "2025-11-28"
-
-  - id: IFS-PERF-003
-    code: PERF-003
-    name: "Read-Only Attribute SQL Performance Validation"
-    category: performance
-    severity: critical
-    description: "Read-only custom attributes that use SQL SELECT statements require critical performance validation. These attributes execute every time a record is displayed, multiplying performance impact significantly."
-    rationale: "Read-only attributes execute for every record displayed in lists, searches, and forms. Poor performance multiplies across all records and users, causing severe system slowdowns and poor user experience."
-    recommendation: "Critical optimizations: (1) Ensure queries execute in <100ms, (2) Use highly selective indexes, (3) Avoid subqueries - use JOINs instead, (4) Consider caching strategies, (5) Limit to essential attributes only, (6) Test with 100+ record displays, (7) Use function-based indexes if needed."
-    tags: [performance, custom-attributes, sql, validation, critical-optimization]
+  - id: IFS-REP-002
+    code: REP-002
+    name: "Quick Report Change History Documentation"
+    category: quick_reports
+    severity: medium
+    description: "The comment section must be used as a change history log. Document all modifications with: date, modifier, change description, and reason. Maintain chronological order with most recent changes at the top."
+    rationale: "Comment history tracks report evolution, supports troubleshooting when results change, enables rollback of problematic changes, and provides audit trail for compliance."
+    recommendation: "Format: '[YYYY-MM-DD] [Initials]: [Change description]'. Example: '2025-11-28 JS: Added customer category filter. Modified date range to last 90 days. Requested by Sales Manager - Ticket CASE-12345'."
+    tags: [reports, documentation, history, change-management]
     created_date: "2025-11-28"
 
   # ============================================================================
-  # 09. WORKFLOW (BPA) VALIDATION
+  # 07. WORKFLOWS
+  # ============================================================================
+
+  - id: IFS-WF-001
+    code: WF-001
+    name: "Workflow Process Key - bpa Prefix Standard"
+    category: workflows
+    severity: high
+    description: "All workflow Process Keys must use the 'bpa' prefix (e.g., bpaCustomerOrderApproval, bpaInvoiceProcessing) unless the customer has specifically requested an alternative prefix."
+    rationale: "Standardized 'bpa' prefix identifies Business Process Automation workflows consistently, distinguishes them from other system processes, and maintains organizational naming conventions."
+    recommendation: "Use 'bpa' as the prefix for all Process Keys. Follow with a descriptive camelCase name. Examples: bpaCustomerOrderApproval, bpaInventoryReplenishment, bpaInvoiceApproval."
+    tags: [workflows, bpa, naming, prefix, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-WF-002
+    code: WF-002
+    name: "Process Key CamelCase Convention"
+    category: workflows
+    severity: high
+    description: "Process Keys must strictly follow camelCase notation (e.g., bpaCustomerOrderApproval). Do not use underscores, hyphens, or other separators. First word after prefix should start lowercase, subsequent words capitalized."
+    rationale: "Consistent camelCase notation improves readability, aligns with JavaScript conventions, follows IFS best practices, and ensures compatibility with API integrations."
+    recommendation: "Format: bpaFirstWordSecondWordThirdWord. Correct: bpaCustomerOrderApproval. Incorrect: bpa_customer_order_approval, bpa-customer-order-approval, BpaCustomerOrderApproval."
+    tags: [workflows, naming, convention, camelcase, standards]
+    created_date: "2025-11-28"
+
+  - id: IFS-WF-003
+    code: WF-003
+    name: "Descriptive Process Key Names"
+    category: workflows
+    severity: medium
+    description: "Process Keys must use meaningful, business-relevant names that clearly describe the workflow's purpose and function. Avoid abbreviations unless they are well-established business terms."
+    rationale: "Descriptive names make workflows self-documenting, reduce the need for external documentation, improve team communication, and simplify workflow identification during debugging."
+    recommendation: "Use full words that describe the business process. Include the main entity and action. Examples: bpaInvoiceApprovalProcess, bpaCustomerCreditCheck, bpaPurchaseOrderGeneration."
+    tags: [workflows, naming, clarity, best-practices]
+    created_date: "2025-11-28"
+
+  - id: IFS-WF-004
+    code: WF-004
+    name: "Process Key Matches Deployment Name"
+    category: workflows
+    severity: medium
+    description: "The Deployment Name field must be set to match the Process Key exactly. This one-to-one correspondence is mandatory for all workflow deployments to avoid debugging confusion."
+    rationale: "Matching names eliminate confusion during troubleshooting, simplify log analysis, make deployment tracking straightforward, and reduce errors in production incident resolution."
+    recommendation: "When creating or updating a workflow, set the Deployment Name field to exactly match the Process Key. Example: Process Key = bpaOrderApproval, Deployment Name = bpaOrderApproval."
+    tags: [workflows, deployment, debugging, standards, consistency]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 08. WORKFLOW (BPA) VALIDATION
   # ============================================================================
 
   - id: IFS-BPA-001
@@ -390,6 +353,43 @@ rules:
     rationale: "Poor JavaScript code quality introduces bugs, security vulnerabilities, performance issues, and maintenance challenges. Workflow scripts often handle business-critical logic requiring high reliability."
     recommendation: "Quality checklist: (1) Use try-catch blocks for error handling, (2) Validate all inputs before processing, (3) Avoid eval() and unsafe operations, (4) Use strict equality (===), (5) Log key operations for debugging, (6) Optimize loops and string operations, (7) Comment complex logic, (8) Use const/let instead of var."
     tags: [workflows, javascript, code-quality, standards, security, best-practices]
+    created_date: "2025-11-28"
+
+  # ============================================================================
+  # 09. PERFORMANCE BOTTLENECK DETECTION
+  # ============================================================================
+
+  - id: IFS-PERF-001
+    code: PERF-001
+    name: "Custom Event Online SQL Performance Validation"
+    category: performance
+    severity: critical
+    description: "All custom event actions of type 'Online SQL' must undergo thorough performance validation before deployment. Online SQL executes synchronously and can block user operations if slow."
+    rationale: "Inefficient SQL in custom events executes during user transactions, causing delays, timeout errors, and poor user experience. Performance issues multiply across all users triggering the event."
+    recommendation: "Validation checklist: (1) Test query execution time (<500ms target), (2) Verify proper indexes exist, (3) Review execution plan, (4) Test under load conditions, (5) Consider if async processing is more appropriate, (6) Document expected execution time."
+    tags: [performance, custom-events, sql, validation, critical]
+    created_date: "2025-11-28"
+
+  - id: IFS-PERF-002
+    code: PERF-002
+    name: "Quick Report SQL Performance Validation"
+    category: performance
+    severity: critical
+    description: "Quick Reports containing SQL SELECT statements must be validated for performance bottlenecks. Reports should execute within acceptable timeframes (target: <5 seconds for standard reports)."
+    rationale: "Slow-running reports frustrate users, consume database resources, and can impact overall system performance, especially when multiple users run reports simultaneously."
+    recommendation: "Optimization strategies: (1) Add appropriate indexes for WHERE/JOIN clauses, (2) Limit result sets with WHERE conditions, (3) Avoid SELECT *, specify needed columns, (4) Minimize complex JOINs, (5) Consider materialized views for complex aggregations, (6) Test with production-sized datasets."
+    tags: [performance, reports, sql, validation, optimization]
+    created_date: "2025-11-28"
+
+  - id: IFS-PERF-003
+    code: PERF-003
+    name: "Read-Only Attribute SQL Performance Validation"
+    category: performance
+    severity: critical
+    description: "Read-only custom attributes that use SQL SELECT statements require critical performance validation. These attributes execute every time a record is displayed, multiplying performance impact significantly."
+    rationale: "Read-only attributes execute for every record displayed in lists, searches, and forms. Poor performance multiplies across all records and users, causing severe system slowdowns and poor user experience."
+    recommendation: "Critical optimizations: (1) Ensure queries execute in <100ms, (2) Use highly selective indexes, (3) Avoid subqueries - use JOINs instead, (4) Consider caching strategies, (5) Limit to essential attributes only, (6) Test with 100+ record displays, (7) Use function-based indexes if needed."
+    tags: [performance, custom-attributes, sql, validation, critical-optimization]
     created_date: "2025-11-28"
 
   # ============================================================================

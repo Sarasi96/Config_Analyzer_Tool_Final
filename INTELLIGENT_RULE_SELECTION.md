@@ -277,7 +277,7 @@ RULE_APPLICABILITY = {
 
 To add a new rule for a specific type:
 
-1. **Define the rule** in `knowledge_base/rules/ifs_rules_25r2.yaml`
+1. **Define the rule** in `knowledge_base/rules/ifs_config_rules.yaml`
 2. **Map it to types** in `config_type_detector.py`:
 
 ```python

@@ -4,6 +4,85 @@
   padding: 20px;
 }
 
+/* Large screen optimizations */
+@media (min-width: 1400px) {
+  .report-container {
+    max-width: 1600px;
+    padding: 30px;
+  }
+
+  .report-header {
+    padding: 50px 30px;
+    margin-bottom: 40px;
+  }
+
+  .files-layout {
+    grid-template-columns: 350px 1fr;
+    gap: 30px;
+  }
+
+  .files-sidebar {
+    padding: 20px;
+  }
+
+  .files-details-panel {
+    padding: 40px;
+  }
+
+  .summary-section {
+    padding: 40px;
+  }
+
+  .summary-grid {
+    gap: 25px;
+  }
+
+  .summary-card {
+    padding: 30px 25px;
+  }
+
+  .details-header {
+    margin-bottom: 40px;
+    padding-bottom: 25px;
+  }
+
+  .details-section {
+    margin-bottom: 30px;
+  }
+
+  .report-footer {
+    padding: 40px;
+  }
+}
+
+/* Extra-large screen optimizations */
+@media (min-width: 1920px) {
+  .report-container {
+    padding: 40px;
+  }
+
+  .files-layout {
+    grid-template-columns: 400px 1fr;
+    gap: 40px;
+  }
+
+  .files-sidebar {
+    padding: 25px;
+  }
+
+  .files-details-panel {
+    padding: 50px;
+  }
+
+  .summary-section {
+    padding: 50px;
+  }
+
+  .summary-grid {
+    gap: 30px;
+  }
+}
+
 .report-header {
   text-align: center;
   padding: 40px 20px;
@@ -160,60 +239,147 @@
   margin-bottom: 30px;
 }
 
-.file-summary-card {
+/* Two-column layout for files */
+.files-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  min-height: 500px;
+}
+
+/* Left Sidebar - File Names */
+.files-sidebar {
   background: var(--bg-secondary);
   border: 1px solid var(--border-light);
   border-radius: 12px;
-  margin-bottom: 20px;
-  overflow: hidden;
+  padding: 15px;
+  overflow-y: auto;
+  max-height: 800px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s;
 }
 
-.file-summary-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.file-summary-header {
-  padding: 25px;
+.file-name-item {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   background: var(--bg-tertiary);
-  transition: background 0.2s;
+  border: 2px solid transparent;
+  transition: all 0.2s;
 }
 
-.file-summary-header:hover {
+.file-name-item:hover {
   background: var(--bg-hover);
+  border-color: var(--accent-primary);
 }
 
-.file-summary-info {
+.file-name-item.active {
+  background: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+.file-name-item.active .file-name-text,
+.file-name-item.active .file-config-type-small {
+  color: white;
+}
+
+.file-name-item i.fa-file-code {
+  font-size: 1.2em;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.file-name-item.active i.fa-file-code {
+  color: white;
+}
+
+.file-name-content {
   flex: 1;
+  min-width: 0;
 }
 
-.file-name {
+.file-name-text {
+  font-weight: 600;
+  font-size: 0.95em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-config-type-small {
+  font-size: 0.8em;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-indicator {
+  color: white;
+  font-size: 0.9em;
+  flex-shrink: 0;
+}
+
+/* Right/Middle Panel - File Details */
+.files-details-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  overflow-y: auto;
+  max-height: 800px;
+}
+
+.no-file-selected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 400px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.no-file-selected i {
+  font-size: 4em;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.no-file-selected p {
+  font-size: 1.1em;
+  margin: 0;
+}
+
+.details-header {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.details-file-name {
   margin: 0 0 8px 0;
   color: var(--text-primary);
-  font-size: 1.2em;
+  font-size: 1.5em;
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.file-config-type {
+.details-config-type {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.9em;
+  font-size: 1em;
   font-weight: 500;
-}
-
-.file-summary-stats {
-  display: flex;
-  align-items: center;
-  gap: 20px;
 }
 
 .summary-stat-group {
@@ -297,6 +463,19 @@
 @media (max-width: 768px) {
   .summary-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .files-layout {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .files-sidebar {
+    max-height: 300px;
+  }
+
+  .files-details-panel {
+    max-height: none;
   }
 
   .file-summary-header {

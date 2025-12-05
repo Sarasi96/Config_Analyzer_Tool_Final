@@ -398,7 +398,7 @@ User focused 😊
 issue = {
     'rule_id': 'IFS-WF-001',          # Traceable to source
     'rule_name': '...',
-    'source_document': 'ifs_rules_25r2.yaml',
+    'source_document': 'ifs_config_rules.yaml',
     'created_date': '2025-11-28',
     'related_rules': ['IFS-WF-002', ...]
 }
@@ -506,7 +506,7 @@ issue = {
 
 ### Rule Storage:
 ```yaml
-# ifs_rules_25r2.yaml
+# ifs_config_rules.yaml
 # - 75+ rules
 # - Structured YAML
 # - Version controlled

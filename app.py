@@ -786,18 +786,150 @@ def save_rules_to_yaml(rules):
         print(f"Error saving rules: {e}")
         return False
 
-def reindex_knowledge_base():
-    """Trigger knowledge base reindexing"""
-    try:
-        from update_knowledge_base import main as update_kb
-        update_kb()
-        return True
-    except Exception as e:
-        print(f"Error reindexing knowledge base: {e}")
-        return False
 
 # Rules page is now handled by React
 # The API endpoints for rules are still available below
+
+# Category to Prefix Mapping
+CATEGORY_PREFIX_MAP = {
+    'configuration_packages': 'ACP',
+    'custom_attributes': 'ATTR',
+    'custom_events': 'EVT',
+    'lobby': 'LOB',
+    'quick_reports': 'REP',
+    'workflows': 'WF',
+    'workflow_validation': 'BPA',
+    'performance': 'PERF',
+    'configuration_best_practices': 'CFG'
+}
+
+def extract_existing_prefixes():
+    """Extract all prefixes currently in use from existing rules"""
+    rules = load_rules_from_yaml()
+    prefixes = set(CATEGORY_PREFIX_MAP.values())
+    
+    # Extract prefixes from existing rule IDs (pattern: IFS-PREFIX-NUMBER)
+    import re
+    for rule in rules:
+        rule_id = rule.get('id', '')
+        match = re.match(r'IFS-([A-Z0-9]+)-\d+', rule_id)
+        if match:
+            prefixes.add(match.group(1))
+    
+    return prefixes
+
+def generate_unique_prefix(category_name):
+    """Generate a unique prefix from category name"""
+    import re
+    
+    # Remove special characters and underscores, keep only letters
+    cleaned = re.sub(r'[^a-zA-Z]', '', category_name)
+    
+    # Convert to uppercase
+    cleaned = cleaned.upper()
+    
+    if not cleaned:
+        return None
+    
+    # Get existing prefixes
+    existing_prefixes = extract_existing_prefixes()
+    
+    # Try different strategies to create a unique prefix
+    strategies = [
+        cleaned[:3],  # First 3 letters
+        cleaned[:4],  # First 4 letters
+        cleaned[0] + cleaned[len(cleaned)//2] + cleaned[-1],  # First, middle, last
+        cleaned[:2] + cleaned[-1],  # First 2 and last
+    ]
+    
+    # Try base strategies
+    for prefix in strategies:
+        if len(prefix) >= 3 and prefix not in existing_prefixes:
+            return prefix
+    
+    # If all strategies failed, try adding numbers
+    base_prefix = cleaned[:3] if len(cleaned) >= 3 else cleaned
+    for i in range(1, 100):
+        prefix = f"{base_prefix[:3]}{i}" if len(base_prefix) >= 3 else f"{base_prefix}{i}"
+        if len(prefix) <= 4 and prefix not in existing_prefixes:
+            return prefix
+    
+    return None
+
+@app.route('/api/rules/generate-prefix', methods=['GET'])
+def generate_prefix():
+    """Generate a unique prefix for a new category"""
+    try:
+        category_name = request.args.get('category_name', '')
+        
+        if not category_name:
+            return jsonify({'error': 'Category name is required'}), 400
+        
+        # Normalize category name (convert to snake_case)
+        import re
+        normalized_category = re.sub(r'[^\w\s]', '', category_name.lower())
+        normalized_category = re.sub(r'\s+', '_', normalized_category.strip())
+        
+        # Generate unique prefix
+        prefix = generate_unique_prefix(category_name)
+        
+        if not prefix:
+            return jsonify({'error': 'Could not generate unique prefix'}), 500
+        
+        return jsonify({
+            'prefix': prefix,
+            'category': normalized_category,
+            'rule_id': f'IFS-{prefix}-001',
+            'code': f'{prefix}-001'
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/rules/next-id', methods=['GET'])
+def get_next_rule_id():
+    """Get the next rule ID for a given category"""
+    try:
+        category = request.args.get('category', '')
+        
+        if not category:
+            return jsonify({'error': 'Category is required'}), 400
+        
+        # Get prefix for category
+        prefix = CATEGORY_PREFIX_MAP.get(category)
+        
+        if not prefix:
+            return jsonify({'error': f'Unknown category: {category}'}), 400
+        
+        # Load existing rules
+        rules = load_rules_from_yaml()
+        
+        # Find highest sequence number for this prefix
+        import re
+        max_sequence = 0
+        pattern = re.compile(rf'IFS-{re.escape(prefix)}-(\d+)')
+        
+        for rule in rules:
+            rule_id = rule.get('id', '')
+            match = pattern.match(rule_id)
+            if match:
+                sequence = int(match.group(1))
+                max_sequence = max(max_sequence, sequence)
+        
+        # Next sequence number
+        next_sequence = max_sequence + 1
+        
+        # Format with leading zeros
+        next_rule_id = f'IFS-{prefix}-{next_sequence:03d}'
+        next_code = f'{prefix}-{next_sequence:03d}'
+        
+        return jsonify({
+            'rule_id': next_rule_id,
+            'code': next_code,
+            'prefix': prefix,
+            'sequence': next_sequence
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/api/rules', methods=['GET'])
 def get_rules():
@@ -824,7 +956,6 @@ def get_rules():
             'configuration_packages': 'Application Configuration Packages (ACP)',
             'custom_attributes': 'Custom Attributes/Fields',
             'custom_events': 'Custom Events',
-            'data_migration': 'Data Migration',
             'lobby': 'Lobby Elements',
             'quick_reports': 'Quick Reports',
             'workflows': 'Workflows',
@@ -846,7 +977,6 @@ def get_rules():
             'configuration_packages',
             'custom_attributes',
             'custom_events',
-            'data_migration',
             'lobby',
             'quick_reports',
             'workflows',
@@ -878,6 +1008,41 @@ def get_rules():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+def check_duplicate_description(new_rule, existing_rules):
+    """
+    Check if a new rule has a duplicate description in existing rules.
+    
+    Args:
+        new_rule: The rule to check (refined rule dict)
+        existing_rules: List of existing rules from YAML
+    
+    Returns:
+        tuple: (is_duplicate, existing_rule_info)
+            - is_duplicate (bool): True if duplicate found
+            - existing_rule_info (dict): Info about the duplicate rule, or None
+    """
+    new_description = new_rule.get('description', '').strip()
+    if not new_description:
+        return False, None
+    
+    # Normalize description for comparison (lowercase, normalize whitespace)
+    new_desc_normalized = ' '.join(new_description.lower().split())
+    
+    for existing_rule in existing_rules:
+        existing_description = existing_rule.get('description', '').strip()
+        if existing_description:
+            existing_desc_normalized = ' '.join(existing_description.lower().split())
+            
+            # Exact match after normalization
+            if existing_desc_normalized == new_desc_normalized:
+                return True, {
+                    'id': existing_rule.get('id'),
+                    'name': existing_rule.get('name'),
+                    'description': existing_rule.get('description')
+                }
+    
+    return False, None
+
 @app.route('/api/rules', methods=['POST'])
 @admin_required
 def add_rule():
@@ -892,7 +1057,7 @@ def add_rule():
         if not is_valid:
             return jsonify({
                 'error': 'Rule validation failed',
-                'validation_errors': refinement_info['errors'],
+                'validation_errors': refinement_info['validation_errors'],
                 'warnings': refinement_info['warnings']
             }), 400
         
@@ -900,8 +1065,21 @@ def add_rule():
         rules = load_rules_from_yaml()
         
         # Check if rule ID already exists
-        if any(r['id'] == refined_rule['id'] for r in rules):
+        if any(r.get('id') == refined_rule.get('id') for r in rules):
             return jsonify({'error': f'Rule with ID {refined_rule["id"]} already exists'}), 400
+        
+        # Check for duplicate description
+        is_duplicate, duplicate_info = check_duplicate_description(refined_rule, rules)
+        if is_duplicate:
+            return jsonify({
+                'error': 'Duplicate rule detected',
+                'message': f'A rule with the same description already exists',
+                'details': {
+                    'existing_rule_id': duplicate_info['id'],
+                    'existing_rule_name': duplicate_info['name'],
+                    'existing_rule_description': duplicate_info['description']
+                }
+            }), 400
         
         # Add refined rule
         rules.append(refined_rule)
@@ -910,19 +1088,16 @@ def add_rule():
         if not save_rules_to_yaml(rules):
             return jsonify({'error': 'Failed to save rule'}), 500
         
-        # Reindex knowledge base in background
-        try:
-            reindex_knowledge_base()
-        except:
-            pass  # Don't fail if reindexing fails
-        
         return jsonify({
             'message': 'Rule added successfully',
             'rule': refined_rule,
             'refinement': {
                 'quality_score': refinement_info['quality_score'],
                 'enhancements': refinement_info['enhancements'],
-                'warnings': refinement_info['warnings']
+                'warnings': refinement_info['warnings'],
+                'semantic_clarity_issues': refinement_info.get('semantic_clarity_issues', []),
+                'applicability_warnings': refinement_info.get('applicability_warnings', []),
+                'impact_analysis': refinement_info.get('impact_analysis', {})
             }
         })
     except Exception as e:
@@ -942,10 +1117,13 @@ def preview_rule_refinement():
             'original': rule_data,
             'refined': refined_rule,
             'is_valid': is_valid,
-            'validation_errors': refinement_info['errors'],
+            'validation_errors': refinement_info['validation_errors'],
             'warnings': refinement_info['warnings'],
             'enhancements': refinement_info['enhancements'],
-            'quality_score': refinement_info['quality_score']
+            'quality_score': refinement_info['quality_score'],
+            'semantic_clarity_issues': refinement_info.get('semantic_clarity_issues', []),
+            'applicability_warnings': refinement_info.get('applicability_warnings', []),
+            'impact_analysis': refinement_info.get('impact_analysis', {})
         })
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -964,7 +1142,7 @@ def update_rule(rule_id):
         if not is_valid:
             return jsonify({
                 'error': 'Rule validation failed',
-                'validation_errors': refinement_info['errors'],
+                'validation_errors': refinement_info['validation_errors'],
                 'warnings': refinement_info['warnings']
             }), 400
         
@@ -987,19 +1165,16 @@ def update_rule(rule_id):
         if not save_rules_to_yaml(rules):
             return jsonify({'error': 'Failed to update rule'}), 500
         
-        # Reindex knowledge base in background
-        try:
-            reindex_knowledge_base()
-        except:
-            pass  # Don't fail if reindexing fails
-        
         return jsonify({
             'message': 'Rule updated successfully',
             'rule': refined_rule,
             'refinement': {
                 'quality_score': refinement_info['quality_score'],
                 'enhancements': refinement_info['enhancements'],
-                'warnings': refinement_info['warnings']
+                'warnings': refinement_info['warnings'],
+                'semantic_clarity_issues': refinement_info.get('semantic_clarity_issues', []),
+                'applicability_warnings': refinement_info.get('applicability_warnings', []),
+                'impact_analysis': refinement_info.get('impact_analysis', {})
             }
         })
     except Exception as e:
@@ -1023,12 +1198,6 @@ def delete_rule(rule_id):
         # Save to YAML
         if not save_rules_to_yaml(rules):
             return jsonify({'error': 'Failed to delete rule'}), 500
-        
-        # Reindex knowledge base in background
-        try:
-            reindex_knowledge_base()
-        except:
-            pass  # Don't fail if reindexing fails
         
         return jsonify({
             'message': 'Rule deleted successfully'
@@ -1084,8 +1253,7 @@ def admin_stats():
                 'critical': critical_rules
             },
             'system': {
-                'analyses_run': analysis_count,
-                'kb_indexed': os.path.exists('knowledge_base/embeddings')
+                'analyses_run': analysis_count
             }
         }
         

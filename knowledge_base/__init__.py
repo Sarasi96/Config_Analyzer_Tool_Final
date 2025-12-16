@@ -1,9 +1,9 @@
 """
 IFS Configuration Standards Knowledge Base
 
-Hybrid system combining:
+Rule Engine system:
 - Rule Engine: Structured YAML rules
-- Vector Database: Semantic search with ChromaDB
+- Keyword Search: Text-based rule matching
 - Markdown: Human-readable documentation
 """
 
@@ -12,10 +12,7 @@ try:
     from .kb_query import KnowledgeBaseQuery
     __all__ = ['KnowledgeBaseManager', 'KnowledgeBaseQuery']
 except (ImportError, OSError) as e:
-    # If imports fail (e.g., missing dependencies like ChromaDB or torch/VC++ Redistributable)
-    print(f"[WARNING] Knowledge Base imports failed. RAG enrichment will be disabled.")
-    if isinstance(e, OSError):
-        print("    Note: Some dependencies require Microsoft Visual C++ Redistributable")
+    print(f"[WARNING] Knowledge Base imports failed: {e}")
     KnowledgeBaseManager = None
     KnowledgeBaseQuery = None
     __all__ = []

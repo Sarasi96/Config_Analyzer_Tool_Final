@@ -274,7 +274,7 @@ const Admin = () => {
             </div>
             <div className="stat-card analyses">
               <div className="stat-icon"><i className="fas fa-chart-line"></i></div>
-              <h3>Analyses Run</h3>
+              <h3>Analysis Run</h3>
               <div className="stat-value">{stats.system.analyses_run}</div>
               <div className="stat-details">Total configurations analyzed</div>
             </div>

@@ -1,10 +1,10 @@
 """
-Knowledge Base Manager - Hybrid System
-Combines Rule Engine + Vector DB + Markdown for IFS Configuration Standards
+Knowledge Base Manager - Rule Engine System
+Manages IFS Configuration Standards using YAML-based rules
 
 This module provides:
 1. Rule Engine: Load and query structured rules from YAML
-2. Vector Database: Semantic search using ChromaDB and embeddings
+2. Keyword Search: Text-based rule matching
 3. Markdown: Human-readable documentation
 """
 
@@ -15,62 +15,34 @@ from typing import List, Dict, Any, Optional
 from pathlib import Path
 import hashlib
 
-CHROMADB_AVAILABLE = False
-try:
-    import chromadb
-    from chromadb.config import Settings
-    CHROMADB_AVAILABLE = True
-except ImportError as e:
-    print("WARNING: ChromaDB not installed. Vector search will be disabled.")
-    print("Install with: pip install chromadb")
-except Exception as e:
-    print(f"WARNING: ChromaDB import failed. Vector search will be disabled. ({type(e).__name__})")
-    print("Note: ChromaDB may not be compatible with Python 3.14+")
-
-SENTENCE_TRANSFORMERS_AVAILABLE = False
-try:
-    from sentence_transformers import SentenceTransformer
-    SENTENCE_TRANSFORMERS_AVAILABLE = True
-except (ImportError, OSError) as e:
-    # OSError can occur if torch dependencies (like C++ Redistributable) are missing
-    print("WARNING: sentence-transformers not available. Using basic embeddings.")
-    if isinstance(e, OSError):
-        print("Note: Install Microsoft Visual C++ Redistributable if you want to use sentence-transformers")
-    else:
-        print("Install with: pip install sentence-transformers")
-
 
 class KnowledgeBaseManager:
     """
-    Manages the hybrid knowledge base system for IFS Configuration Standards.
+    Manages the knowledge base system for IFS Configuration Standards.
     
     Features:
     - Load structured rules from YAML files (Rule Engine)
-    - Semantic search using vector embeddings (Vector DB)
+    - Keyword search for rule matching
     - Query by rule ID, category, severity, tags
-    - Natural language search
+    - Natural language search (keyword-based)
     - Markdown documentation generation
     """
     
     def __init__(self, 
                  rules_dir: str = "knowledge_base/rules",
-                 embeddings_dir: str = "knowledge_base/embeddings",
                  docs_dir: str = "knowledge_base/docs"):
         """
         Initialize the Knowledge Base Manager.
         
         Args:
             rules_dir: Directory containing YAML rule files
-            embeddings_dir: Directory for ChromaDB vector storage
             docs_dir: Directory for markdown documentation
         """
         self.rules_dir = Path(rules_dir)
-        self.embeddings_dir = Path(embeddings_dir)
         self.docs_dir = Path(docs_dir)
         
         # Ensure directories exist
         self.rules_dir.mkdir(parents=True, exist_ok=True)
-        self.embeddings_dir.mkdir(parents=True, exist_ok=True)
         self.docs_dir.mkdir(parents=True, exist_ok=True)
         
         # Storage for loaded rules
@@ -80,14 +52,8 @@ class KnowledgeBaseManager:
         self.severity_levels: Dict[str, Any] = {}
         self.metadata: Dict[str, Any] = {}
         
-        # Vector database
-        self.chroma_client = None
-        self.collection = None
-        self.embedding_model = None
-        
         # Initialize
         self._load_rules()
-        self._initialize_vector_db()
     
     def _load_rules(self):
         """Load all YAML rule files from the rules directory."""
@@ -133,81 +99,8 @@ class KnowledgeBaseManager:
         print(f"\n[INFO] Total rules loaded: {len(self.rules)}")
         print(f"[INFO] Categories: {len(self.rules_by_category)}")
     
-    def _initialize_vector_db(self):
-        """Initialize ChromaDB for semantic search."""
-        if not CHROMADB_AVAILABLE:
-            print("[WARNING] Vector search disabled (ChromaDB not installed)")
-            return
-        
-        try:
-            # Initialize ChromaDB client
-            self.chroma_client = chromadb.PersistentClient(
-                path=str(self.embeddings_dir)
-            )
-            
-            # Create or get collection
-            self.collection = self.chroma_client.get_or_create_collection(
-                name="ifs_standards",
-                metadata={"description": "IFS Configuration Standards and Best Practices"}
-            )
-            
-            # Initialize embedding model
-            if SENTENCE_TRANSFORMERS_AVAILABLE:
-                self.embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
-                print("[OK] Using sentence-transformers for embeddings")
-            else:
-                print("[WARNING] Using basic embeddings (install sentence-transformers for better results)")
-            
-            # Index rules if collection is empty
-            if self.collection.count() == 0 and self.rules:
-                self._index_rules()
-            else:
-                print(f"[OK] Vector database ready ({self.collection.count()} embeddings)")
-                
-        except Exception as e:
-            print(f"ERROR initializing vector database: {e}")
-            self.chroma_client = None
-    
-    def _index_rules(self):
-        """Index all rules in the vector database."""
-        if not self.chroma_client or not self.rules:
-            return
-        
-        print("\n[INFO] Indexing rules in vector database...")
-        
-        documents = []
-        metadatas = []
-        ids = []
-        
-        for rule in self.rules:
-            # Create searchable text from rule
-            doc_text = self._rule_to_text(rule)
-            documents.append(doc_text)
-            
-            # Store metadata
-            metadatas.append({
-                'rule_id': rule['id'],
-                'category': rule.get('category', ''),
-                'severity': rule.get('severity', ''),
-                'name': rule.get('name', '')
-            })
-            
-            # Use rule ID as document ID
-            ids.append(rule['id'])
-        
-        try:
-            # Add to ChromaDB
-            self.collection.add(
-                documents=documents,
-                metadatas=metadatas,
-                ids=ids
-            )
-            print(f"[OK] Indexed {len(documents)} rules")
-        except Exception as e:
-            print(f"ERROR indexing rules: {e}")
-    
     def _rule_to_text(self, rule: Dict[str, Any]) -> str:
-        """Convert rule to searchable text."""
+        """Convert rule to searchable text with enhanced context."""
         parts = [
             f"Rule {rule['id']}: {rule.get('name', '')}",
             f"Category: {rule.get('category', '')}",
@@ -217,12 +110,44 @@ class KnowledgeBaseManager:
             f"Rationale: {rule.get('rationale', '')}",
         ]
         
+        # Add applicability context
+        if 'applies_to' in rule:
+            applies = rule['applies_to']
+            if 'xml_types' in applies and applies['xml_types']:
+                parts.append(f"Applies to XML types: {', '.join(applies['xml_types'])}")
+            if 'configurations' in applies and applies['configurations']:
+                parts.append(f"Applies to configurations: {', '.join(applies['configurations'])}")
+            if 'elements' in applies and applies['elements']:
+                parts.append(f"Applies to elements: {', '.join(applies['elements'])}")
+        
+        if 'does_not_apply_to' in rule:
+            does_not = rule['does_not_apply_to']
+            if 'xml_types' in does_not and does_not['xml_types']:
+                parts.append(f"Does not apply to: {', '.join(does_not['xml_types'])}")
+        
+        # Add impact analysis
+        if 'impact' in rule:
+            impact = rule['impact']
+            impact_desc = []
+            if impact.get('performance'):
+                impact_desc.append(f"Performance: {impact['performance']}")
+            if impact.get('user_experience'):
+                impact_desc.append(f"User Experience: {impact['user_experience']}")
+            if impact.get('data_integrity'):
+                impact_desc.append(f"Data Integrity: {impact['data_integrity']}")
+            if impact_desc:
+                parts.append(f"Impact - {', '.join(impact_desc)}")
+        
+        # Add semantic tags
+        if 'semantic_tags' in rule and rule['semantic_tags']:
+            parts.append(f"Semantic tags: {', '.join(rule['semantic_tags'])}")
+        
         # Add tags
-        if 'tags' in rule:
+        if 'tags' in rule and rule['tags']:
             parts.append(f"Tags: {', '.join(rule['tags'])}")
         
         # Add related rules
-        if 'related_rules' in rule:
+        if 'related_rules' in rule and rule['related_rules']:
             parts.append(f"Related: {', '.join(rule['related_rules'])}")
         
         return "\n".join(parts)
@@ -262,14 +187,14 @@ class KnowledgeBaseManager:
         return self.rules
     
     # ============================================================
-    # SEMANTIC SEARCH - Vector DB
+    # KEYWORD SEARCH
     # ============================================================
     
     def search(self, query: str, n_results: int = 5, 
                filter_category: Optional[str] = None,
                filter_severity: Optional[str] = None) -> List[Dict[str, Any]]:
         """
-        Semantic search using natural language query.
+        Keyword search using natural language query.
         
         Args:
             query: Natural language query
@@ -280,43 +205,37 @@ class KnowledgeBaseManager:
         Returns:
             List of matching rules with relevance scores
         """
-        if not self.collection:
-            print("[WARNING] Vector search not available. Falling back to keyword search.")
-            return self._keyword_search(query, n_results)
+        # Apply filters if specified
+        rules_to_search = self.rules
+        if filter_category:
+            rules_to_search = [r for r in rules_to_search if r.get('category') == filter_category]
+        if filter_severity:
+            rules_to_search = [r for r in rules_to_search if r.get('severity') == filter_severity]
         
-        try:
-            # Build metadata filter
-            where = {}
-            if filter_category:
-                where['category'] = filter_category
-            if filter_severity:
-                where['severity'] = filter_severity
+        # Perform keyword search on filtered rules
+        query_lower = query.lower()
+        matches = []
+        
+        for rule in rules_to_search:
+            score = 0
+            rule_text = self._rule_to_text(rule).lower()
             
-            # Search
-            results = self.collection.query(
-                query_texts=[query],
-                n_results=n_results,
-                where=where if where else None
-            )
+            # Simple keyword matching
+            for word in query_lower.split():
+                if len(word) > 2:  # Skip very short words
+                    score += rule_text.count(word)
             
-            # Format results
-            matches = []
-            if results and results['ids'] and results['ids'][0]:
-                for i, rule_id in enumerate(results['ids'][0]):
-                    rule = self.get_rule(rule_id)
-                    if rule:
-                        match = rule.copy()
-                        match['_relevance_score'] = 1.0 - results['distances'][0][i]
-                        matches.append(match)
-            
-            return matches
-            
-        except Exception as e:
-            print(f"ERROR in semantic search: {e}")
-            return self._keyword_search(query, n_results)
+            if score > 0:
+                match = rule.copy()
+                match['_relevance_score'] = score
+                matches.append(match)
+        
+        # Sort by score
+        matches.sort(key=lambda x: x['_relevance_score'], reverse=True)
+        return matches[:n_results]
     
     def _keyword_search(self, query: str, n_results: int = 5) -> List[Dict[str, Any]]:
-        """Fallback keyword search when vector search is unavailable."""
+        """Keyword search for rule matching."""
         query_lower = query.lower()
         matches = []
         
@@ -463,9 +382,7 @@ class KnowledgeBaseManager:
             'severity_breakdown': {
                 sev: len(self.get_rules_by_severity(sev)) 
                 for sev in self.severity_levels.keys()
-            },
-            'vector_db_enabled': self.collection is not None,
-            'vector_db_count': self.collection.count() if self.collection else 0
+            }
         }
     
     def export_rules_json(self, output_file: str):
@@ -477,24 +394,6 @@ class KnowledgeBaseManager:
                 'metadata': self.metadata
             }, f, indent=2)
         print(f"[OK] Exported rules to {output_file}")
-    
-    def reindex_vector_db(self):
-        """Force reindex of vector database."""
-        if not self.collection:
-            print("[WARNING] Vector database not available")
-            return
-        
-        # Clear existing
-        try:
-            self.chroma_client.delete_collection("ifs_standards")
-            self.collection = self.chroma_client.create_collection(
-                name="ifs_standards",
-                metadata={"description": "IFS Configuration Standards and Best Practices"}
-            )
-            self._index_rules()
-            print("[OK] Vector database reindexed")
-        except Exception as e:
-            print(f"ERROR reindexing: {e}")
 
 
 # ============================================================

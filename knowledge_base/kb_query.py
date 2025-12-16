@@ -85,7 +85,7 @@ class KnowledgeBaseQuery:
         }
     
     # ============================================================
-    # SEMANTIC SEARCH
+    # KEYWORD SEARCH
     # ============================================================
     
     def ask(self, question: str, n_results: int = 5) -> List[Dict[str, Any]]:
@@ -133,7 +133,7 @@ class KnowledgeBaseQuery:
         # First try to find in best_practices category
         bp_rules = self.kb.get_rules_by_category('best_practices')
         
-        # Then do semantic search
+        # Then do keyword search
         search_results = self.kb.search(topic, n_results=5)
         
         # Combine and deduplicate
@@ -206,7 +206,6 @@ class KnowledgeBaseQuery:
             'total_rules': stats['total_rules'],
             'categories': stats['categories'],
             'critical_rules_count': len(self.kb.get_critical_rules()),
-            'vector_search_enabled': stats['vector_db_enabled'],
             'category_breakdown': stats['category_breakdown'],
             'severity_breakdown': stats['severity_breakdown']
         }
@@ -221,7 +220,6 @@ class KnowledgeBaseQuery:
         print(f"\nTotal Rules: {summary['total_rules']}")
         print(f"Categories: {summary['categories']}")
         print(f"Critical Rules: {summary['critical_rules_count']}")
-        print(f"Vector Search: {'Enabled [OK]' if summary['vector_search_enabled'] else 'Disabled [X]'}")
         
         print("\n[STATS] Category Breakdown:")
         for cat, count in summary['category_breakdown'].items():

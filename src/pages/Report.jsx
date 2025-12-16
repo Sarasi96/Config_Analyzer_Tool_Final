@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import RulesChecked from '../components/RulesChecked';
@@ -9,6 +9,12 @@ const Report = () => {
   const navigate = useNavigate();
   const { analyses } = location.state || {};
   const [expandedFile, setExpandedFile] = useState(null);
+  const [showAllRecs, setShowAllRecs] = useState(false);
+
+  // Reset showAllRecs when switching files
+  useEffect(() => {
+    setShowAllRecs(false);
+  }, [expandedFile]);
 
   if (!analyses || analyses.length === 0) {
     return (
@@ -100,12 +106,42 @@ const Report = () => {
                     <div className="details-section">
                       <h4 className="details-title">
                         <i className="fas fa-lightbulb"></i> Recommendations
+                        {analyses[expandedFile].recommendations.length > 3 && (
+                          <span style={{ fontSize: '0.8em', color: 'var(--text-secondary)', marginLeft: '8px' }}>
+                            ({analyses[expandedFile].recommendations.length} total)
+                          </span>
+                        )}
                       </h4>
                       <ul className="recommendations-list">
-                        {analyses[expandedFile].recommendations.map((rec, recIndex) => (
+                        {(showAllRecs 
+                          ? analyses[expandedFile].recommendations 
+                          : analyses[expandedFile].recommendations.slice(0, 3)
+                        ).map((rec, recIndex) => (
                           <li key={recIndex}>{rec}</li>
                         ))}
                       </ul>
+                      {analyses[expandedFile].recommendations.length > 3 && (
+                        <button 
+                          onClick={() => setShowAllRecs(!showAllRecs)}
+                          style={{
+                            marginTop: '10px',
+                            padding: '8px 16px',
+                            background: 'var(--accent-primary)',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            fontSize: '0.9em',
+                            fontWeight: '600',
+                            transition: 'all 0.2s'
+                          }}
+                          onMouseOver={(e) => e.target.style.opacity = '0.9'}
+                          onMouseOut={(e) => e.target.style.opacity = '1'}
+                        >
+                          <i className={`fas fa-chevron-${showAllRecs ? 'up' : 'down'}`} style={{ marginRight: '6px' }}></i>
+                          {showAllRecs ? 'Show Less' : `Show ${analyses[expandedFile].recommendations.length - 3} More`}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

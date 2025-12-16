@@ -3,8 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 from typing import Dict, List, Any
 from dotenv import load_dotenv
-from config_type_detector import detect_configuration_type, get_applicable_rules, get_configuration_description
-from dynamic_rule_checker import check_rules_by_type
+from llm_validator import validate_with_llm
 
 load_dotenv()
 
@@ -15,7 +14,7 @@ class IFSConfigurationAnalyzer:
     """
     
     def __init__(self):
-        # IFS standards are loaded from YAML file via dynamic_rule_checker
+        """Initialize the IFS Configuration Analyzer"""
         pass
         
     def detect_file_type(self, filename: str, content: str) -> str:
@@ -135,266 +134,123 @@ class IFSConfigurationAnalyzer:
                 "filename": filename
             }
         
-        # Analyze XML against IFS standards
-        # First, detect configuration type
-        primary_type, sub_types, type_description = detect_configuration_type(xml_tree, content)
-        config_description = get_configuration_description(primary_type, sub_types)
+        # Analyze XML against IFS standards using LLM-based validation
+        print("[INFO] Using LLM-based validation with parallel processing")
         
-        # Get applicable rules for this configuration type
-        applicable_rule_ids = get_applicable_rules(primary_type, sub_types)
-        
-        # Check standards with intelligent rule selection
-        issues, rules_checked = self.check_standards(xml_tree, content, filename, applicable_rule_ids, primary_type, sub_types)
-        
-        # Calculate summary
-        summary = self.calculate_summary(issues)
-        
-        # Calculate overall score
-        overall_score = self.calculate_score(summary)
-        
-        # Generate recommendations
-        recommendations = self.generate_recommendations(issues, xml_tree)
-        
-        return {
-            "summary": summary,
-            "issues": issues,
-            "overall_score": overall_score,
-            "recommendations": recommendations,
-            "config_type": "XML",
-            "filename": filename,
-            "rules_checked": rules_checked,
-            "detected_config_type": primary_type,
-            "detected_sub_types": sub_types,
-            "config_description": config_description
-        }
-    
-    def check_standards(self, xml_tree: ET.Element, content: str, filename: str, applicable_rule_ids: List[str], primary_type: str, sub_types: List[str]) -> tuple:
-        """
-        Check XML against configuration standards
-        
-        This method performs:
-        1. General XML validation checks (XML structure, security, naming conventions)
-        2. IFS-specific rules from YAML file (via check_rules_by_type)
-        
-        Args:
-            xml_tree: Parsed XML tree
-            content: Raw XML content
-            filename: Name of the file
-            applicable_rule_ids: List of rule IDs that apply to this config type
-            primary_type: Primary configuration type detected
-            sub_types: Sub-types detected in the configuration
+        try:
+            validation_result = validate_with_llm(
+                xml_content=content,
+                xml_tree=xml_tree,
+                rules_yaml_path='knowledge_base/rules/ifs_config_rules.yaml'
+            )
             
-        Returns:
-            tuple: (issues, rules_checked) where rules_checked is a list of all rules that were evaluated
-        """
-        issues = []
-        rules_checked = []
-        
-        # Helper function to check if a rule should be evaluated
-        def should_check_rule(rule_id: str) -> bool:
-            """Check if a rule is applicable to this configuration type"""
-            return rule_id in applicable_rule_ids
-        
-        # Helper function to track rule checks
-        def track_rule(rule_id: str, rule_name: str, status: str, details: str = ""):
-            """Track a rule check with its result"""
-            rules_checked.append({
-                "rule_id": rule_id,
-                "rule_name": rule_name,
-                "status": status,  # 'passed', 'failed', 'not_applicable'
-                "details": details
-            })
-        
-        # ===================================================================
-        # GENERAL XML VALIDATION CHECKS
-        # These are non-IFS-specific XML quality checks
-        # ===================================================================
-        
-        # 1. Check XML Declaration (always check for XML files)
-        if should_check_rule("XML-001"):
-            if not content.strip().startswith('<?xml'):
+            # Check for validation errors
+            if 'error' in validation_result:
+                print(f"[ERROR] LLM validation failed: {validation_result['error']}")
+                return {
+                    "summary": {
+                        "total_issues": 1,
+                        "high_severity": 1,
+                        "medium_severity": 0,
+                        "low_severity": 0
+                    },
+                    "issues": [{
+                        "type": "Validation Error",
+                        "severity": "high",
+                        "line": None,
+                        "description": f"LLM validation failed: {validation_result['error']}",
+                        "suggestion": "Please check the configuration file and try again"
+                    }],
+                    "overall_score": 0,
+                    "recommendations": ["Retry validation", "Check LLM service availability"],
+                    "config_type": "XML",
+                    "filename": filename
+                }
+            
+            # Extract results from LLM validation
+            primary_type = validation_result.get('configuration_type', 'Unknown')
+            sub_types = validation_result.get('detected_sub_types', [])
+            rules_checked = validation_result.get('checked_rules', [])
+            failed_rules = validation_result.get('failed_rules', [])
+            
+            # Convert failed_rules to issues format
+            issues = []
+            for failed_rule in failed_rules:
                 issues.append({
-                    "type": "XML Declaration",
-                    "severity": "medium",
-                    "line": 1,
-                    "description": "XML file should start with XML declaration",
-                    "suggestion": "Add <?xml version=\"1.0\" encoding=\"UTF-8\"?> at the beginning"
-                })
-                track_rule("XML-001", "XML Declaration Presence", "failed", "Missing XML declaration")
-            else:
-                track_rule("XML-001", "XML Declaration Presence", "passed", "XML declaration found")
-        
-        # 2. Check for empty elements
-        for elem in xml_tree.iter():
-            if elem.text is None and len(elem) == 0 and len(elem.attrib) == 0:
-                issues.append({
-                    "type": "Empty Element",
-                    "severity": "low",
+                    "type": failed_rule.get('rule_id', 'Unknown'),
+                    "severity": failed_rule.get('severity', 'medium'),
                     "line": None,
-                    "description": f"Element '{elem.tag}' is empty with no attributes or content",
-                    "suggestion": f"Consider removing empty element '{elem.tag}' or add content/attributes"
+                    "description": failed_rule.get('description', ''),
+                    "suggestion": failed_rule.get('recommendation', ''),
+                    "rule_id": failed_rule.get('rule_id', '')
                 })
-        
-        # 3. Check for required attributes in specific elements
-        # Example: All elements should have a description or comment
-        element_count = 0
-        documented_elements = 0
-        for elem in xml_tree.iter():
-            element_count += 1
-            if 'description' in elem.attrib or 'comment' in elem.attrib or 'doc' in elem.attrib:
-                documented_elements += 1
-        
-        documentation_ratio = (documented_elements / element_count * 100) if element_count > 0 else 0
-        if documentation_ratio < 30:
-            issues.append({
-                "type": "Documentation",
-                "severity": "low",
-                "line": None,
-                "description": f"Only {documentation_ratio:.0f}% of elements have documentation attributes",
-                "suggestion": "Add 'description' or 'comment' attributes to document configuration elements"
+            
+            # Calculate summary
+            summary = validation_result.get('summary', {
+                'total_rules_checked': len(rules_checked),
+                'failed': len(failed_rules),
+                'passed': len(rules_checked) - len(failed_rules)
             })
-        
-        # 4. Check for hardcoded sensitive data (always check for security)
-        if should_check_rule("SEC-001"):
-            sensitive_patterns = [
-                (r'password\s*=\s*["\'][^"\']+["\']', 'password'),
-                (r'secret\s*=\s*["\'][^"\']+["\']', 'secret'),
-                (r'apikey\s*=\s*["\'][^"\']+["\']', 'API key'),
-                (r'token\s*=\s*["\'][^"\']+["\']', 'token'),
-            ]
             
-            has_sensitive_data = False
-            for pattern, data_type in sensitive_patterns:
-                if re.search(pattern, content, re.IGNORECASE):
-                    has_sensitive_data = True
-                    issues.append({
-                        "type": "Security",
-                        "severity": "high",
-                        "line": None,
-                        "description": f"Hardcoded {data_type} detected in configuration",
-                        "suggestion": f"Remove hardcoded {data_type} and use secure credential management or environment variables"
-                    })
+            # Convert to analyzer summary format
+            analyzer_summary = {
+                "total_issues": summary.get('failed', 0),
+                "high_severity": len([i for i in issues if i.get('severity') in ['critical', 'high']]),
+                "medium_severity": len([i for i in issues if i.get('severity') == 'medium']),
+                "low_severity": len([i for i in issues if i.get('severity') in ['low', 'info']])
+            }
             
-            if has_sensitive_data:
-                track_rule("SEC-001", "No Hardcoded Sensitive Data", "failed", "Hardcoded sensitive data found")
-            else:
-                track_rule("SEC-001", "No Hardcoded Sensitive Data", "passed", "No hardcoded sensitive data detected")
-        
-        # 5. Check for deprecated or problematic attributes
-        for elem in xml_tree.iter():
-            if 'deprecated' in elem.attrib and elem.attrib['deprecated'].lower() in ['true', '1', 'yes']:
-                issues.append({
-                    "type": "Deprecated Feature",
-                    "severity": "medium",
+            # Calculate overall score
+            overall_score = self.calculate_score(analyzer_summary)
+            
+            # Extract recommendations from failed rules
+            recommendations = [failed_rule.get('recommendation', '') for failed_rule in failed_rules if failed_rule.get('recommendation')]
+            
+            config_description = f"{primary_type} - {', '.join(sub_types)}" if sub_types else primary_type
+            
+            analysis_result = {
+                "summary": analyzer_summary,
+                "issues": issues,
+                "overall_score": overall_score,
+                "recommendations": recommendations,  # Send all recommendations
+                "config_type": "XML",
+                "filename": filename,
+                "rules_checked": rules_checked,
+                "detected_config_type": primary_type,
+                "detected_sub_types": sub_types,
+                "config_description": config_description,
+                "validation_summary": summary  # Include LLM validation summary
+            }
+            
+            return analysis_result
+            
+        except Exception as e:
+            print(f"[ERROR] Exception during LLM validation: {e}")
+            import traceback
+            traceback.print_exc()
+            
+            return {
+                "summary": {
+                    "total_issues": 1,
+                    "high_severity": 1,
+                    "medium_severity": 0,
+                    "low_severity": 0
+                },
+                "issues": [{
+                    "type": "Validation Exception",
+                    "severity": "high",
                     "line": None,
-                    "description": f"Element '{elem.tag}' is marked as deprecated",
-                    "suggestion": f"Update configuration to use current standards instead of deprecated element '{elem.tag}'"
-                })
-        
-        # 6. Check naming conventions for attributes
-        for elem in xml_tree.iter():
-            for attr_name in elem.attrib.keys():
-                # Check for spaces in attribute names (should use camelCase or snake_case)
-                if ' ' in attr_name:
-                    issues.append({
-                        "type": "Naming Convention",
-                        "severity": "high",
-                        "line": None,
-                        "description": f"Attribute name '{attr_name}' contains spaces",
-                        "suggestion": "Use camelCase or snake_case for attribute names (e.g., 'userName' or 'user_name')"
-                    })
-                
-                # Check for uppercase attribute names (should be camelCase)
-                if attr_name.isupper() and len(attr_name) > 1:
-                    issues.append({
-                        "type": "Naming Convention",
-                        "severity": "low",
-                        "line": None,
-                        "description": f"Attribute name '{attr_name}' is all uppercase",
-                        "suggestion": f"Use camelCase for attribute names: '{attr_name.lower()}'"
-                    })
-        
-        # 7. Check for missing namespace declarations in root
-        if xml_tree.tag and ':' not in xml_tree.tag:
-            # Check if xmlns is defined
-            has_namespace = any(key.startswith('{http') or key == 'xmlns' or key.startswith('xmlns:') 
-                              for key in xml_tree.attrib.keys())
-            if not has_namespace and element_count > 5:
-                issues.append({
-                    "type": "Namespace",
-                    "severity": "low",
-                    "line": 1,
-                    "description": "No XML namespace defined in root element",
-                    "suggestion": "Consider adding xmlns attribute to define XML namespace for better validation"
-                })
-        
-        # 8. Check for duplicate IDs
-        ids_found = {}
-        for elem in xml_tree.iter():
-            if 'id' in elem.attrib:
-                elem_id = elem.attrib['id']
-                if elem_id in ids_found:
-                    issues.append({
-                        "type": "Duplicate ID",
-                        "severity": "high",
-                        "line": None,
-                        "description": f"Duplicate ID '{elem_id}' found in multiple elements",
-                        "suggestion": f"Each ID must be unique. Change duplicate ID '{elem_id}' to a unique value"
-                    })
-                ids_found[elem_id] = elem.tag
-        
-        # 9. Check configuration size
-        if len(content) > 50000:  # 50KB
-            issues.append({
-                "type": "Configuration Size",
-                "severity": "low",
-                "line": None,
-                "description": f"Configuration file is large ({len(content)} characters)",
-                "suggestion": "Consider splitting large configuration into smaller, modular files for better maintainability"
-            })
-        
-        # 10. Check for proper boolean values
-        for elem in xml_tree.iter():
-            for attr_name, attr_value in elem.attrib.items():
-                if attr_name.lower() in ['enabled', 'disabled', 'active', 'required', 'optional']:
-                    if attr_value.lower() not in ['true', 'false', '1', '0', 'yes', 'no']:
-                        issues.append({
-                            "type": "Value Format",
-                            "severity": "medium",
-                            "line": None,
-                            "description": f"Boolean attribute '{attr_name}' has non-standard value '{attr_value}'",
-                            "suggestion": f"Use standard boolean values: 'true'/'false' or '1'/'0' for attribute '{attr_name}'"
-                        })
-        
-        # ===================================================================
-        # IFS-SPECIFIC RULES VALIDATION
-        # All IFS rules are loaded from ifs_config_rules.yaml and checked
-        # via dynamic_rule_checker.check_rules_by_type()
-        # ===================================================================
-        
-        # ===================================================================
-        # DYNAMIC RULE CHECKING BASED ON CONFIGURATION TYPE
-        # ===================================================================
-        
-        # Check type-specific rules dynamically
-        type_specific_issues, type_specific_rules = check_rules_by_type(
-            primary_type, sub_types, xml_tree, content, applicable_rule_ids
-        )
-        
-        # Merge type-specific results
-        issues.extend(type_specific_issues)
-        rules_checked.extend(type_specific_rules)
-        
-        return issues, rules_checked
+                    "description": f"Exception during validation: {str(e)}",
+                    "suggestion": "Please check the logs and try again"
+                }],
+                "overall_score": 0,
+                "recommendations": ["Check system logs", "Verify LLM service is running"],
+                "config_type": "XML",
+                "filename": filename
+            }
     
-    def validate_element_name(self, name: str) -> bool:
-        """
-        Validate element name against naming conventions
-        You can customize this based on your IFS standards
-        """
-        # Example: PascalCase validation
-        # return bool(re.match(r'^[A-Z][a-zA-Z0-9]*$', name))
-        return True  # Placeholder
+    # Legacy methods removed - now using LLM-based validation
+    # check_standards() and generate_recommendations() have been replaced by validate_with_llm()
     
     def calculate_summary(self, issues: List[Dict[str, Any]]) -> Dict[str, int]:
         """Calculate issue summary by severity"""
@@ -434,82 +290,9 @@ class IFSConfigurationAnalyzer:
         
         # Ensure score is between 0 and 100
         return max(0, min(100, score))
-    
-    def generate_recommendations(self, issues: List[Dict[str, Any]], xml_tree: ET.Element) -> List[str]:
-        """Generate recommendations based on analysis"""
-        recommendations = []
-        
-        # Group issues by type
-        issue_types = {}
-        for issue in issues:
-            issue_type = issue.get('type', 'General')
-            if issue_type not in issue_types:
-                issue_types[issue_type] = 0
-            issue_types[issue_type] += 1
-        
-        # Generate recommendations based on issue types
-        if 'Security' in issue_types:
-            recommendations.append("Review and address all security-related configuration issues")
-        
-        if 'Naming Convention' in issue_types or 'IFS Naming Convention' in issue_types:
-            recommendations.append("Standardize naming conventions across the configuration according to IFS best practices")
-        
-        if 'Structure' in issue_types:
-            recommendations.append("Review XML structure to ensure compliance with IFS standards")
-        
-        if 'Required Attribute' in issue_types:
-            recommendations.append("Add all required attributes to configuration elements")
-        
-        # IFS-specific recommendations
-        if 'IFS Deprecated Feature' in issue_types:
-            recommendations.append("⚠️ CRITICAL: Migrate from deprecated Execute Online SQL to BPA Workflows as per IFS Cloud guidelines")
-            recommendations.append("Plan a phased migration strategy to replace Execute Online SQL with Workflows, Extend on the Outside, or Extend on the Inside")
-        
-        if 'IFS Layering Violation' in issue_types:
-            recommendations.append("⚠️ CRITICAL: Fix layering violations to prevent deployment issues and maintain supportability")
-            recommendations.append("Ensure Customizations do not depend on Configuration objects (Custom Attributes, Enumerations, Entities, or Events)")
-        
-        if 'SQL Performance Issue' in issue_types or 'SQL Translation Issue' in issue_types:
-            recommendations.append("⚠️ CRITICAL: Fix SQL quality issues - GET functions in WHERE and missing _DB columns cause major performance and translation problems")
-            recommendations.append("Review all SQL statements: use JOINs instead of GET functions, always use _DB columns for states/enumerations")
-        
-        if 'Performance Bottleneck' in issue_types:
-            recommendations.append("⚠️ HIGH PRIORITY: Address performance bottlenecks - Online SQL, complex queries, and excessive data loading impact user experience")
-            recommendations.append("Replace synchronous SQL with asynchronous workflows, optimize quick reports, use proper filtering")
-        
-        if 'Workflow Performance Issue' in issue_types or 'Workflow Complexity Issue' in issue_types:
-            recommendations.append("⚠️ CRITICAL: Workflow issues detected - Missing $select/$filter and excessive complexity cause performance problems")
-            recommendations.append("Always use $select and $filter in API calls, simplify complex logic, avoid deep nesting and workflow chaining")
-        
-        if 'Workflow Design Issue' in issue_types or 'Workflow Integration Issue' in issue_types:
-            recommendations.append("Review workflow design: use entity-based projections, implement proper error handling for integrations")
-            recommendations.append("Avoid workflow chaining - consolidate logic or use event-driven patterns instead")
-        
-        if 'Workflow Code Quality' in issue_types:
-            recommendations.append("Improve JavaScript code quality: add try-catch error handling, use let/const, include logging for debugging")
-        
-        if 'IFS Modernization Recommendation' in issue_types:
-            recommendations.append("Consider adopting modern IFS Cloud patterns: Workflows for business logic, Query Designer for data sources")
-        
-        if 'IFS Best Practice' in issue_types or 'IFS Configuration Warning' in issue_types:
-            recommendations.append("Implement IFS best practices: organize configurations in ACPs, use version control, follow naming conventions")
-        
-        # General IFS Cloud recommendations
-        has_high_severity = any(issue.get('severity', '').lower() == 'high' for issue in issues)
-        if has_high_severity:
-            recommendations.append("High-severity issues detected. Address these before deploying to ensure compliance with IFS Cloud standards")
-        
-        if len(issues) == 0:
-            recommendations.append("✅ Configuration meets current IFS Cloud standards")
-            recommendations.append("Consider reviewing against updated IFS standards periodically for continuous compliance")
-            recommendations.append("Ensure configuration is checked into Customer Solution Repository for impact analysis")
-        else:
-            # Add general IFS guidance
-            recommendations.append("📚 Reference: IFS Cloud Configuration Best Practices (https://docs.ifs.com/techdocs/25r1/040_tailoring/225_configuration/150_config_best_practice/)")
-        
-        return recommendations
 
 
 # Maintain backward compatibility
 ConfigurationAnalyzer = IFSConfigurationAnalyzer
+
 

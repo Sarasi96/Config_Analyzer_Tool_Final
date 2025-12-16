@@ -252,35 +252,61 @@
 }
 
 .btn-icon-only:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
 }
 
 .btn-primary.btn-icon-only {
-  background: #9F7AEA;  /* Purple - matching theme */
-  color: white;
+  background: var(--bg-secondary);
+  color: #2196F3;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .btn-primary.btn-icon-only:hover {
-  background: #805AD5;  /* Darker purple on hover */
+  background: #E3F2FD;
+  border-color: #2196F3;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(33, 150, 243, 0.2);
+}
+
+.btn-primary.btn-icon-only i {
+  color: #2196F3;
 }
 
 .btn-warning.btn-icon-only {
-  background: #D946EF;  /* Magenta/Fuchsia purple */
-  color: white;
+  background: var(--bg-secondary);
+  color: #6366F1;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .btn-warning.btn-icon-only:hover {
-  background: #C026D3;  /* Darker magenta on hover */
+  background: #EEF2FF;
+  border-color: #6366F1;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
+}
+
+.btn-warning.btn-icon-only i {
+  color: #6366F1;
 }
 
 .btn-danger.btn-icon-only {
-  background: #A855F7;  /* Purple variant for delete */
-  color: white;
+  background: var(--bg-secondary);
+  color: #EF4444;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .btn-danger.btn-icon-only:hover {
-  background: #9333EA;  /* Darker purple on hover */
+  background: #FEE2E2;
+  border-color: #EF4444;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+}
+
+.btn-danger.btn-icon-only i {
+  color: #EF4444;
 }
 
 .data-table {
@@ -321,13 +347,17 @@
 }
 
 .badge-admin {
-  background: #2196F3;
-  color: white;
+  background: var(--bg-secondary);
+  color: #2196F3;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .badge-user {
-  background: var(--text-secondary);
-  color: white;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .badge-active {
